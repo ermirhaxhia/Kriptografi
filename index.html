@@ -5,147 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CryptLab — Politikat e Fjalëkalimeve</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script>
 tailwind.config = {
   theme: {
     extend: {
-      fontFamily: { mono: ['Space Mono', 'monospace'], display: ['Syne', 'sans-serif'] },
+      fontFamily: {
+        mono: ['Space Mono', 'monospace'],
+        display: ['Syne', 'sans-serif'],
+      },
       colors: {
-        cyber: { bg:'#07070f', surface:'#0f0f1a', card:'#13131f', border:'#1e1e30',
-          accent:'#00e5ff', green:'#00ff9d', red:'#ff3d71', yellow:'#ffcf40',
-          purple:'#a78bfa', muted:'#4a4a6a', text:'#e0e0f0' }
+        cyber: {
+          bg: '#07070f',
+          surface: '#0f0f1a',
+          card: '#13131f',
+          border: '#1e1e30',
+          accent: '#00e5ff',
+          green: '#00ff9d',
+          red: '#ff3d71',
+          yellow: '#ffcf40',
+          purple: '#a78bfa',
+          muted: '#4a4a6a',
+          text: '#e0e0f0',
+        }
+      },
+      animation: {
+        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'scan': 'scan 2s linear infinite',
+        'flicker': 'flicker 0.15s infinite',
+      },
+      keyframes: {
+        scan: { '0%': { transform: 'translateY(-100%)' }, '100%': { transform: 'translateY(100vh)' } },
+        flicker: { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.8 } },
       }
     }
   }
 }
 </script>
 <style>
-body{background:#07070f;color:#e0e0f0;font-family:'Space Mono',monospace}
-.scanline{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00e5ff22,transparent);animation:scan 4s linear infinite;pointer-events:none;z-index:9999}
-@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
-.grid-bg{background-image:linear-gradient(#1e1e3011 1px,transparent 1px),linear-gradient(90deg,#1e1e3011 1px,transparent 1px);background-size:40px 40px}
-.terminal-input{background:#07070f;border:1px solid #1e1e30;color:#00e5ff;font-family:'Space Mono',monospace;outline:none;transition:border-color .2s}
-.terminal-input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff22}
-.terminal-input::placeholder{color:#4a4a6a}
-.nav-link{font-family:'Syne',sans-serif;font-weight:600;transition:all .2s;cursor:pointer}
-.nav-link:hover{color:#00e5ff}
-.nav-link.active{color:#00e5ff;border-bottom:2px solid #00e5ff}
-.section{display:none}.section.active{display:block}
-.strength-bar{transition:width .5s cubic-bezier(.4,0,.2,1)}
-.card{background:#13131f;border:1px solid #1e1e30}
-.btn-primary{background:#00e5ff;color:#07070f;font-family:'Syne',sans-serif;font-weight:700;transition:all .2s;cursor:pointer}
-.btn-primary:hover{background:#00c4db;box-shadow:0 0 20px #00e5ff44}
-.btn-secondary{background:transparent;border:1px solid #1e1e30;color:#e0e0f0;font-family:'Syne',sans-serif;font-weight:600;transition:all .2s;cursor:pointer}
-.btn-secondary:hover{border-color:#00e5ff;color:#00e5ff}
-.hash-result{word-break:break-all;font-family:'Space Mono',monospace;font-size:.75rem}
-.tag{font-family:'Space Mono',monospace;font-size:.65rem;padding:2px 8px;border-radius:2px}
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#07070f}::-webkit-scrollbar-thumb{background:#1e1e30;border-radius:2px}
-.toast{position:fixed;bottom:2rem;right:2rem;z-index:1000;font-family:'Space Mono',monospace;font-size:.75rem;padding:.75rem 1.25rem;border-radius:4px;border-left:3px solid;transform:translateX(200%);transition:transform .3s ease}
-.toast.show{transform:translateX(0)}
-.toast.success{background:#13131f;border-color:#00ff9d;color:#00ff9d}
-.toast.error{background:#13131f;border-color:#ff3d71;color:#ff3d71}
-.toast.info{background:#13131f;border-color:#00e5ff;color:#00e5ff}
-table{border-collapse:collapse;width:100%}
-th{font-family:'Syne',sans-serif;font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#4a4a6a;padding:.75rem 1rem;border-bottom:1px solid #1e1e30;text-align:left}
-td{padding:.75rem 1rem;border-bottom:1px solid #1e1e3055;font-size:.8rem}
-tr:hover td{background:#1e1e3033}
-.nist-ok{color:#00ff9d}.nist-warn{color:#ffcf40}.nist-bad{color:#ff3d71}
-.entropy-formula{font-family:'Space Mono',monospace;background:#07070f;border:1px solid #1e1e30;padding:1rem;border-radius:4px;color:#a78bfa}
+  body { background: #07070f; color: #e0e0f0; font-family: 'Space Mono', monospace; }
+  .scanline { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #00e5ff22, transparent); animation: scan 4s linear infinite; pointer-events: none; z-index: 9999; }
+  .grid-bg { background-image: linear-gradient(#1e1e3011 1px, transparent 1px), linear-gradient(90deg, #1e1e3011 1px, transparent 1px); background-size: 40px 40px; }
+  .glow-accent { box-shadow: 0 0 20px #00e5ff33, 0 0 40px #00e5ff11; }
+  .glow-green { box-shadow: 0 0 20px #00ff9d33; }
+  .glow-red { box-shadow: 0 0 20px #ff3d7133; }
+  .terminal-input { background: #07070f; border: 1px solid #1e1e30; color: #00e5ff; font-family: 'Space Mono', monospace; outline: none; transition: border-color 0.2s; }
+  .terminal-input:focus { border-color: #00e5ff; box-shadow: 0 0 10px #00e5ff22; }
+  .terminal-input::placeholder { color: #4a4a6a; }
+  .nav-link { font-family: 'Syne', sans-serif; font-weight: 600; transition: all 0.2s; cursor: pointer; }
+  .nav-link:hover { color: #00e5ff; }
+  .nav-link.active { color: #00e5ff; border-bottom: 2px solid #00e5ff; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .strength-bar { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card { background: #13131f; border: 1px solid #1e1e30; }
+  .btn-primary { background: #00e5ff; color: #07070f; font-family: 'Syne', sans-serif; font-weight: 700; transition: all 0.2s; cursor: pointer; }
+  .btn-primary:hover { background: #00c4db; box-shadow: 0 0 20px #00e5ff44; }
+  .btn-primary:disabled { background: #1e1e30; color: #4a4a6a; cursor: not-allowed; box-shadow: none; }
+  .btn-secondary { background: transparent; border: 1px solid #1e1e30; color: #e0e0f0; font-family: 'Syne', sans-serif; font-weight: 600; transition: all 0.2s; cursor: pointer; }
+  .btn-secondary:hover { border-color: #00e5ff; color: #00e5ff; }
+  .hash-result { word-break: break-all; font-family: 'Space Mono', monospace; font-size: 0.75rem; }
+  .tag { font-family: 'Space Mono', monospace; font-size: 0.65rem; padding: 2px 8px; border-radius: 2px; }
+  ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #07070f; } ::-webkit-scrollbar-thumb { background: #1e1e30; border-radius: 2px; }
+  .crack-bar { transition: width 1s ease; }
+  select.terminal-input option { background: #13131f; }
+  .toast { position: fixed; bottom: 2rem; right: 2rem; z-index: 1000; font-family: 'Space Mono', monospace; font-size: 0.75rem; padding: 0.75rem 1.25rem; border-radius: 4px; border-left: 3px solid; transform: translateX(200%); transition: transform 0.3s ease; }
+  .toast.show { transform: translateX(0); }
+  .toast.success { background: #13131f; border-color: #00ff9d; color: #00ff9d; }
+  .toast.error { background: #13131f; border-color: #ff3d71; color: #ff3d71; }
+  .toast.info { background: #13131f; border-color: #00e5ff; color: #00e5ff; }
+  table { border-collapse: collapse; width: 100%; }
+  th { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #4a4a6a; padding: 0.75rem 1rem; border-bottom: 1px solid #1e1e30; text-align: left; }
+  td { padding: 0.75rem 1rem; border-bottom: 1px solid #1e1e3055; font-size: 0.8rem; }
+  tr:hover td { background: #1e1e3033; }
+  .nist-ok { color: #00ff9d; } .nist-warn { color: #ffcf40; } .nist-bad { color: #ff3d71; }
+  .entropy-formula { font-family: 'Space Mono', monospace; background: #07070f; border: 1px solid #1e1e30; padding: 1rem; border-radius: 4px; color: #a78bfa; }
+
+  /* Light mode overrides */
+  body.light-mode { background: #f5f5f5 !important; color: #111 !important; }
+  body.light-mode .grid-bg { background-image: linear-gradient(#cccccc44 1px, transparent 1px), linear-gradient(90deg, #cccccc44 1px, transparent 1px); background-size: 40px 40px; }
+  body.light-mode .card { background: #ffffff !important; border-color: #ddd !important; }
+  body.light-mode #main-header { background: #ffffffee !important; border-color: #ddd !important; }
+  body.light-mode nav[class*="border-b"] { background: #f0f0f0 !important; border-color: #ddd !important; }
+  body.light-mode .terminal-input { background: #fff !important; border-color: #ccc !important; color: #333 !important; }
+  body.light-mode .terminal-input::placeholder { color: #999 !important; }
+  body.light-mode .terminal-input:focus { border-color: #00a8bf !important; }
+  body.light-mode .text-white { color: #111 !important; }
+  body.light-mode .text-cyber-muted { color: #666 !important; }
+  body.light-mode .entropy-formula { background: #f0f0f0 !important; border-color: #ccc !important; }
+  body.light-mode th { color: #888 !important; border-bottom-color: #ddd !important; }
+  body.light-mode td { border-bottom-color: #eee !important; }
+  body.light-mode tr:hover td { background: #f7f7f7 !important; }
+  body.light-mode .btn-secondary { border-color: #ccc !important; color: #444 !important; }
+  body.light-mode .btn-secondary:hover { border-color: #00a8bf !important; color: #00a8bf !important; }
+  body.light-mode select.terminal-input option { background: #fff !important; color: #333 !important; }
+  body.light-mode .toast.success { background: #fff !important; }
+  body.light-mode .toast.error { background: #fff !important; }
+  body.light-mode .toast.info { background: #fff !important; }
+  body.light-mode .nav-link { color: #555 !important; }
+  body.light-mode .nav-link:hover { color: #007a99 !important; }
+  body.light-mode .nav-link.active { color: #007a99 !important; border-bottom-color: #007a99 !important; }
+  body.light-mode .scanline { opacity: 0.2; }
 </style>
 </head>
 <body class="min-h-screen grid-bg">
 <div class="scanline"></div>
+
+<!-- Toast -->
 <div id="toast" class="toast"></div>
 
 <!-- HEADER -->
-<header class="border-b border-cyber-border sticky top-0 z-50" style="background:#07070fee;backdrop-filter:blur(10px)">
+<header class="border-b border-cyber-border sticky top-0 z-50" id="main-header" style="background:#07070fee;backdrop-filter:blur(10px)">
   <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div>
+      <div class="font-display font-700 text-white text-base leading-none">Politikat e Fjalëkalimeve</div>
+      <div class="text-cyber-muted text-xs mt-0.5">NIST SP 800-63B &amp; ISO 27001:2022 — Fakulteti i Shkencave të Natyrës</div>
+    </div>
     <div class="flex items-center gap-3">
-      <div class="w-8 h-8 border border-cyber-accent flex items-center justify-center" style="box-shadow:0 0 10px #00e5ff44">
-        <span class="text-cyber-accent text-xs">🔐</span>
+      <button onclick="toggleTheme()" id="theme-toggle-btn" class="btn-secondary px-3 py-1.5 rounded text-xs font-mono" title="Ndrysho temën">☀ E Bardhë</button>
+      <div id="user-badge" class="hidden items-center gap-3">
+        <span class="text-cyber-muted text-xs">i kyçur si</span>
+        <span id="user-email-display" class="text-cyber-accent text-xs font-mono"></span>
+        <button onclick="logout()" class="btn-secondary text-xs px-3 py-1.5 rounded">Dil</button>
       </div>
-      <div>
-        <div class="font-display font-800 text-cyber-accent text-lg leading-none">CryptLab</div>
-        <div class="text-cyber-muted text-xs mt-0.5">Politikat e Fjalëkalimeve — NIST & ISO 27001:2022</div>
+      <div id="auth-prompt" class="text-cyber-muted text-xs">
+        → <span class="text-cyber-accent cursor-pointer" onclick="showSection('auth')">Kyçu për të ruajtur të dhënat</span>
       </div>
-    </div>
-    <div id="user-badge" class="hidden items-center gap-3">
-      <span class="text-cyber-muted text-xs">i kyçur si</span>
-      <span id="user-email-display" class="text-cyber-accent text-xs font-mono"></span>
-      <button onclick="logout()" class="btn-secondary text-xs px-3 py-1.5 rounded">Dil</button>
-    </div>
-    <div id="auth-prompt" class="text-cyber-muted text-xs">
-      → <span class="text-cyber-accent cursor-pointer" onclick="showSection('auth')">Kyçu për të ruajtur të dhënat</span>
     </div>
   </div>
 </header>
 
-<!-- NAV -->
+<!-- NAV TABS -->
 <nav class="border-b border-cyber-border" style="background:#0f0f1a">
   <div class="max-w-7xl mx-auto px-6 flex gap-0 overflow-x-auto">
     <button class="nav-link active px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('home')" data-tab="home">01 / Hyrje</button>
     <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('hasher')" data-tab="hasher">02 / Hash Generator</button>
     <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('analyzer')" data-tab="analyzer">03 / Strength Analyzer</button>
     <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('cracker')" data-tab="cracker">04 / Crack Simulator</button>
-    <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('policy')" data-tab="policy">05 / Politikat</button>
-    <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('auth')" data-tab="auth">06 / Auth Demo</button>
-    <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('history')" data-tab="history">07 / Historiku</button>
+    <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('auth')" data-tab="auth">05 / Auth Demo</button>
+    <button class="nav-link px-5 py-4 text-sm whitespace-nowrap" onclick="showSection('history')" data-tab="history">06 / Historiku</button>
   </div>
 </nav>
 
 <main class="max-w-7xl mx-auto px-6 py-10">
 
-<!-- SECTION 1: HOME -->
+<!-- ===== SECTION 1: HOME ===== -->
 <div id="section-home" class="section active">
   <div class="mb-12">
-    <div class="text-cyber-muted text-xs font-mono mb-3">FAKULTETI I SHKENCAVE TE NATYRËS — UNIVERSITETI I TIRANËS</div>
+    <div class="text-cyber-muted text-xs font-mono mb-3">FAKULTETI I SHKENCAVE TË NATYRËS — UNIVERSITETI I TIRANËS</div>
     <h1 class="font-display font-800 text-5xl text-white leading-tight mb-4">Politikat e <span class="text-cyber-accent">Fjalëkalimeve</span></h1>
     <p class="text-cyber-muted text-sm max-w-xl leading-relaxed">Analizë e politikave të organizatave shqiptare dhe propozimi i një politike moderne bazuar në standardet <span class="text-cyber-accent">NIST SP 800-63B</span> dhe <span class="text-cyber-purple">ISO 27001:2022</span>.</p>
     <div class="mt-4 text-xs font-mono text-cyber-muted">Punuan: <span class="text-white">Ermir Haxhia</span> &amp; <span class="text-white">Eluert Gjoni</span></div>
   </div>
+
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
     <div class="card rounded p-6 cursor-pointer hover:border-cyber-accent transition-colors" onclick="showSection('hasher')">
       <div class="text-cyber-accent text-2xl mb-3">⟨/⟩</div>
       <div class="font-display font-700 text-white mb-2">Hash Generator</div>
-      <div class="text-cyber-muted text-xs leading-relaxed">MD5, SHA-1, SHA-256, SHA-512, bcrypt me dhe pa Salt.</div>
+      <div class="text-cyber-muted text-xs leading-relaxed">Transformo fjalëkalimin në hash me MD5, SHA-1, SHA-256, SHA-512. Shto Salt dhe shiko ndryshimin.</div>
       <div class="mt-4 text-cyber-accent text-xs">→ Provo tani</div>
     </div>
     <div class="card rounded p-6 cursor-pointer hover:border-cyber-green transition-colors" onclick="showSection('analyzer')">
       <div class="text-cyber-green text-2xl mb-3">◈</div>
       <div class="font-display font-700 text-white mb-2">Strength Analyzer</div>
-      <div class="text-cyber-muted text-xs leading-relaxed">Entropia Shannon H=L×log₂(N), NIST checklist, ISO 27001:2022.</div>
-      <div class="mt-4 text-cyber-green text-xs">→ Analizo tani</div>
+      <div class="text-cyber-muted text-xs leading-relaxed">Mat entropinë Shannon, kompleksitetin dhe krijo fjalëkalime sipas NIST SP 800-63B.</div>
+      <div class="mt-4 text-cyber-green text-xs">→ Analizо tani</div>
     </div>
     <div class="card rounded p-6 cursor-pointer hover:border-cyber-red transition-colors" onclick="showSection('cracker')">
       <div class="text-cyber-red text-2xl mb-3">⚡</div>
       <div class="font-display font-700 text-white mb-2">Crack Simulator</div>
-      <div class="text-cyber-muted text-xs leading-relaxed">Brute Force, Dictionary Attack, Credential Stuffing me kohë reale.</div>
+      <div class="text-cyber-muted text-xs leading-relaxed">Simulо sa kohë i duhet një sulmuesi të thyejë fjalëkalimin tënd me Brute Force apo Dictionary Attack.</div>
       <div class="mt-4 text-cyber-red text-xs">→ Testo sigurinë</div>
     </div>
   </div>
+
+  <!-- Konceptet Bazë -->
   <div class="card rounded p-6 mb-6">
     <div class="text-xs font-mono text-cyber-muted mb-4">// KONCEPTET BAZË</div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div>
-        <div class="font-display font-700 text-white mb-2 text-sm">Password Hashing</div>
-        <div class="text-cyber-muted text-xs leading-relaxed">Hashimi është një proces <span class="text-cyber-accent">njëkahësh</span> — transformon fjalëkalimin në hash. Sistemi ruan vetëm hash-in, jo fjalëkalimin origjinal.</div>
+        <div class="font-display font-700 text-white mb-2 text-sm">Çfarë është Password Hashing?</div>
+        <div class="text-cyber-muted text-xs leading-relaxed">Hashimi është një proces <span class="text-cyber-accent">njëkahësh</span> (one-way) që transformon fjalëkalimin në një varg unik karakteresh. Nuk mund të kthehet mbrapsht — sistemi ruan vetëm hash-in, jo fjalëkalimin origjinal.</div>
         <div class="entropy-formula mt-3 text-xs">
-          <div class="text-cyber-muted">// Salted Hashing</div>
-          <div class="text-cyber-green mt-1">password → 5e884898da28047...</div>
-          <div class="text-cyber-yellow mt-1">salt + password → 9c4f8b2d3a6e1f...</div>
+          <div class="text-cyber-muted">// Shembull SHA-256</div>
+          <div class="text-cyber-green mt-1">password → 5e884898da28047151d0e56f8d...</div>
+          <div class="text-cyber-yellow mt-1">password + salt → 9c4f8b2d3a6e1f...</div>
         </div>
       </div>
       <div>
         <div class="font-display font-700 text-white mb-2 text-sm">Formula e Entropinë Shannon</div>
+        <div class="text-cyber-muted text-xs leading-relaxed mb-3">Matja teorike e forcës së fjalëkalimit bazuar në gjatësinë dhe bashkësinë e karaktereve:</div>
         <div class="entropy-formula text-center">
           <div class="text-cyber-purple text-lg font-mono">H = L × log₂(N)</div>
-          <div class="text-cyber-muted text-xs mt-2">H = entropia (bits) | L = gjatësia | N = alfabeti</div>
+          <div class="text-cyber-muted text-xs mt-2">H = entropia (bits) &nbsp;|&nbsp; L = gjatësia &nbsp;|&nbsp; N = alfabeti</div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Timeline -->
   <div class="card rounded p-6">
     <div class="text-xs font-mono text-cyber-muted mb-6">// EVOLUCIONI I POLITIKAVE</div>
     <div class="relative">
@@ -154,19 +213,22 @@ tr:hover td{background:#1e1e3033}
         <div class="pl-10 relative"><div class="absolute left-3 top-1 w-3 h-3 rounded-full border-2 border-cyber-muted bg-cyber-bg"></div><div class="text-xs text-cyber-muted font-mono">1960–1990</div><div class="text-sm font-display text-white">Origjina — CTSS, MIT</div><div class="text-xs text-cyber-muted mt-1">Rregulla informale, pa standarde kombëtare</div></div>
         <div class="pl-10 relative"><div class="absolute left-3 top-1 w-3 h-3 rounded-full border-2 border-cyber-yellow bg-cyber-bg"></div><div class="text-xs text-cyber-yellow font-mono">2000–2017</div><div class="text-sm font-display text-white">Era e Kompleksitetit — Bill Burr / NIST</div><div class="text-xs text-cyber-muted mt-1">Simbole, numra, shkronja të mëdha, ndryshim periodik</div></div>
         <div class="pl-10 relative"><div class="absolute left-3 top-1 w-3 h-3 rounded-full border-2 border-cyber-accent bg-cyber-bg" style="box-shadow:0 0 8px #00e5ff"></div><div class="text-xs text-cyber-accent font-mono">2017 — Kthesa</div><div class="text-sm font-display text-white">NIST SP 800-63B</div><div class="text-xs text-cyber-muted mt-1">Passphrases, blacklist checking, pa ndryshim të detyruar</div></div>
-        <div class="pl-10 relative"><div class="absolute left-3 top-1 w-3 h-3 rounded-full border-2 border-cyber-green bg-cyber-bg" style="box-shadow:0 0 8px #00ff9d"></div><div class="text-xs text-cyber-green font-mono">2024 — Tani</div><div class="text-sm font-display text-white">SP 800-63B-4 + FIDO2/WebAuthn</div><div class="text-xs text-cyber-muted mt-1">MFA rezistente ndaj phishing, passkeys, password managers</div></div>
+        <div class="pl-10 relative"><div class="absolute left-3 top-1 w-3 h-3 rounded-full border-2 border-cyber-green bg-cyber-bg" style="box-shadow:0 0 8px #00ff9d"></div><div class="text-xs text-cyber-green font-mono">2024 — Tani</div><div class="text-sm font-display text-white">SP 800-63B-4 Draft + FIDO2/WebAuthn</div><div class="text-xs text-cyber-muted mt-1">MFA rezistente ndaj phishing, passkeys, password managers</div></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- SECTION 2: HASH GENERATOR -->
+<!-- ===== SECTION 2: HASH GENERATOR ===== -->
 <div id="section-hasher" class="section">
   <div class="mb-8">
     <div class="text-cyber-muted text-xs font-mono mb-2">02 / HASH GENERATOR</div>
     <h2 class="font-display font-800 text-3xl text-white">Password <span class="text-cyber-accent">Hasher</span></h2>
+    <p class="text-cyber-muted text-sm mt-2">Transformo fjalëkalimin në hash. Provo me dhe pa Salt për të parë ndryshimin.</p>
   </div>
+
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Input Panel -->
     <div class="space-y-4">
       <div class="card rounded p-6">
         <div class="text-xs font-mono text-cyber-muted mb-4">// INPUT</div>
@@ -175,122 +237,228 @@ tr:hover td{background:#1e1e3033}
             <label class="text-xs text-cyber-muted block mb-2">FJALËKALIMI</label>
             <div class="relative">
               <input type="password" id="hash-password" placeholder="shkruaj fjalëkalimin..." class="terminal-input w-full px-4 py-3 rounded text-sm pr-10" oninput="computeHashes()">
-              <button onclick="toggleVisibility('hash-password',this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
+              <button onclick="toggleVisibility('hash-password', this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
             </div>
           </div>
           <div>
-            <label class="text-xs text-cyber-muted block mb-2">SALT (opsionale)</label>
+            <label class="text-xs text-cyber-muted block mb-2">SALT <span class="text-cyber-muted">(opsionale)</span></label>
             <div class="flex gap-2">
-              <input type="text" id="hash-salt" placeholder="vendos salt..." class="terminal-input flex-1 px-4 py-3 rounded text-sm" oninput="computeHashes()">
+              <input type="text" id="hash-salt" placeholder="vendos salt manualisht..." class="terminal-input flex-1 px-4 py-3 rounded text-sm" oninput="computeHashes()">
               <button onclick="generateSalt()" class="btn-secondary px-4 py-3 rounded text-xs whitespace-nowrap">Auto Salt</button>
             </div>
-            <div class="text-xs text-cyber-muted mt-1">Salt: <span id="salt-preview" class="text-cyber-yellow font-mono"></span></div>
+            <div class="text-xs text-cyber-muted mt-1">Salt shtohet para fjalëkalimit: <span id="salt-preview" class="text-cyber-yellow font-mono"></span></div>
           </div>
-          <button onclick="saveHashToDb()" class="btn-primary w-full py-3 rounded text-sm">💾 Ruaj në Databazë</button>
+          <div>
+            <label class="text-xs text-cyber-muted block mb-2">ALGORITMI</label>
+            <select id="hash-algo" class="terminal-input w-full px-4 py-3 rounded text-sm" onchange="computeHashes()">
+              <option value="all">Të gjithë algoritmët</option>
+              <option value="md5">MD5 (i vjetëruar)</option>
+              <option value="sha1">SHA-1 (i vjetëruar)</option>
+              <option value="sha256">SHA-256 ✓</option>
+              <option value="sha512">SHA-512 ✓✓</option>
+              <option value="bcrypt">bcrypt (simulim)</option>
+            </select>
+          </div>
+          <button onclick="saveHashToDb()" id="save-hash-btn" class="btn-primary w-full py-3 rounded text-sm">
+            💾 Ruaj në Databazë
+          </button>
         </div>
       </div>
+
+      <!-- Info Card -->
       <div class="card rounded p-4">
         <div class="text-xs font-mono text-cyber-muted mb-3">// PSE SALT?</div>
-        <div class="text-xs text-cyber-muted leading-relaxed">Pa salt, dy user me <span class="text-cyber-yellow">të njëjtin password</span> kanë <span class="text-cyber-yellow">të njëjtin hash</span>. Me salt unik, hash-et janë <span class="text-cyber-green">gjithmonë të ndryshëm</span>.</div>
+        <div class="text-xs text-cyber-muted leading-relaxed">Pa salt, dy përdorues me <span class="text-cyber-yellow">të njëjtin password</span> kanë <span class="text-cyber-yellow">të njëjtin hash</span>. Me salt unik për çdo user, hash-et janë <span class="text-cyber-green">gjithmonë të ndryshëm</span> — pamundëson Rainbow Table attacks.</div>
         <div class="mt-3 grid grid-cols-2 gap-2 text-xs font-mono">
-          <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-red text-xs mb-1">PA SALT</div><div class="text-cyber-muted">pass → <span class="text-white">a1b2c3</span></div><div class="text-cyber-muted">pass → <span class="text-white">a1b2c3</span></div></div>
-          <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-green text-xs mb-1">ME SALT</div><div class="text-cyber-muted">X7k+pass → <span class="text-white">f9e2</span></div><div class="text-cyber-muted">Rp3+pass → <span class="text-white">7c4a</span></div></div>
+          <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-red text-xs mb-1">PA SALT</div><div class="text-cyber-muted">pass123 → <span class="text-white">a1b2c3</span></div><div class="text-cyber-muted">pass123 → <span class="text-white">a1b2c3</span></div></div>
+          <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-green text-xs mb-1">ME SALT</div><div class="text-cyber-muted">X7k+pass → <span class="text-white">f9e2d1</span></div><div class="text-cyber-muted">Rp3+pass → <span class="text-white">7c4a8b</span></div></div>
         </div>
       </div>
     </div>
+
+    <!-- Output Panel -->
     <div class="space-y-3">
       <div class="text-xs font-mono text-cyber-muted mb-1">// REZULTATET</div>
-      <div class="card rounded p-4">
-        <div class="flex items-center justify-between mb-2"><span class="text-xs font-display font-700 text-cyber-red">MD5</span><div class="flex gap-2"><span class="tag bg-cyber-red/10 text-cyber-red">128-bit</span><span class="tag bg-cyber-red/10 text-cyber-red">⚠ I THYESHËM</span></div></div>
+      <div id="hash-output-md5" class="card rounded p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-display font-700 text-cyber-red">MD5</span>
+          <div class="flex items-center gap-2">
+            <span class="tag bg-cyber-red/10 text-cyber-red">128-bit</span>
+            <span class="tag bg-cyber-red/10 text-cyber-red">⚠ I THYESHËM</span>
+          </div>
+        </div>
         <div id="hash-md5" class="hash-result text-cyber-muted text-xs">— shkruaj fjalëkalim —</div>
         <button onclick="copyHash('hash-md5')" class="text-cyber-muted hover:text-cyber-accent text-xs mt-2">kopjo →</button>
       </div>
-      <div class="card rounded p-4">
-        <div class="flex items-center justify-between mb-2"><span class="text-xs font-display font-700 text-cyber-yellow">SHA-1</span><div class="flex gap-2"><span class="tag bg-cyber-yellow/10 text-cyber-yellow">160-bit</span><span class="tag bg-cyber-yellow/10 text-cyber-yellow">⚠ DEPRECATED</span></div></div>
+      <div id="hash-output-sha1" class="card rounded p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-display font-700 text-cyber-yellow">SHA-1</span>
+          <div class="flex items-center gap-2">
+            <span class="tag bg-cyber-yellow/10 text-cyber-yellow">160-bit</span>
+            <span class="tag bg-cyber-yellow/10 text-cyber-yellow">⚠ DEPRECATED</span>
+          </div>
+        </div>
         <div id="hash-sha1" class="hash-result text-cyber-muted text-xs">— shkruaj fjalëkalim —</div>
         <button onclick="copyHash('hash-sha1')" class="text-cyber-muted hover:text-cyber-accent text-xs mt-2">kopjo →</button>
       </div>
-      <div class="card rounded p-4">
-        <div class="flex items-center justify-between mb-2"><span class="text-xs font-display font-700 text-cyber-accent">SHA-256</span><div class="flex gap-2"><span class="tag bg-cyber-accent/10 text-cyber-accent">256-bit</span><span class="tag bg-cyber-green/10 text-cyber-green">✓ I SIGURT</span></div></div>
+      <div id="hash-output-sha256" class="card rounded p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-display font-700 text-cyber-accent">SHA-256</span>
+          <div class="flex items-center gap-2">
+            <span class="tag bg-cyber-accent/10 text-cyber-accent">256-bit</span>
+            <span class="tag bg-cyber-green/10 text-cyber-green">✓ I SIGURT</span>
+          </div>
+        </div>
         <div id="hash-sha256" class="hash-result text-cyber-muted text-xs">— shkruaj fjalëkalim —</div>
         <button onclick="copyHash('hash-sha256')" class="text-cyber-muted hover:text-cyber-accent text-xs mt-2">kopjo →</button>
       </div>
-      <div class="card rounded p-4">
-        <div class="flex items-center justify-between mb-2"><span class="text-xs font-display font-700 text-cyber-purple">SHA-512</span><div class="flex gap-2"><span class="tag bg-cyber-purple/10 text-cyber-purple">512-bit</span><span class="tag bg-cyber-green/10 text-cyber-green">✓✓ REKOMANDUAR</span></div></div>
+      <div id="hash-output-sha512" class="card rounded p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-display font-700 text-cyber-purple">SHA-512</span>
+          <div class="flex items-center gap-2">
+            <span class="tag bg-cyber-purple/10 text-cyber-purple">512-bit</span>
+            <span class="tag bg-cyber-green/10 text-cyber-green">✓✓ REKOMANDUAR</span>
+          </div>
+        </div>
         <div id="hash-sha512" class="hash-result text-cyber-muted text-xs">— shkruaj fjalëkalim —</div>
         <button onclick="copyHash('hash-sha512')" class="text-cyber-muted hover:text-cyber-accent text-xs mt-2">kopjo →</button>
       </div>
-      <div class="card rounded p-4">
-        <div class="flex items-center justify-between mb-2"><span class="text-xs font-display font-700 text-cyber-green">bcrypt</span><div class="flex gap-2"><span class="tag bg-cyber-green/10 text-cyber-green">adaptive</span><span class="tag bg-cyber-green/10 text-cyber-green">✓✓✓ PËR PASSWORDS</span></div></div>
+      <div id="hash-output-bcrypt" class="card rounded p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-display font-700 text-cyber-green">bcrypt</span>
+          <div class="flex items-center gap-2">
+            <span class="tag bg-cyber-green/10 text-cyber-green">adaptive</span>
+            <span class="tag bg-cyber-green/10 text-cyber-green">✓✓✓ PËR PASSWORDS</span>
+          </div>
+        </div>
         <div id="hash-bcrypt" class="hash-result text-cyber-muted text-xs">— shkruaj fjalëkalim —</div>
-        <div class="text-xs text-cyber-muted mt-1">* simulim didaktik</div>
+        <div class="text-xs text-cyber-muted mt-1">* simulim didaktik — bcrypt kërkon server-side</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- SECTION 3: ANALYZER -->
+<!-- ===== SECTION 3: STRENGTH ANALYZER ===== -->
 <div id="section-analyzer" class="section">
   <div class="mb-8">
     <div class="text-cyber-muted text-xs font-mono mb-2">03 / STRENGTH ANALYZER</div>
     <h2 class="font-display font-800 text-3xl text-white">Password <span class="text-cyber-green">Analyzer</span></h2>
+    <p class="text-cyber-muted text-sm mt-2">Analizо fjalëkalimin sipas NIST SP 800-63B dhe mat entropinë Shannon.</p>
   </div>
+
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="space-y-4">
       <div class="card rounded p-6">
         <div class="text-xs font-mono text-cyber-muted mb-4">// INPUT</div>
         <div class="relative">
           <input type="password" id="analyzer-password" placeholder="shkruaj fjalëkalimin..." class="terminal-input w-full px-4 py-3 rounded text-sm pr-10" oninput="analyzePassword()">
-          <button onclick="toggleVisibility('analyzer-password',this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
+          <button onclick="toggleVisibility('analyzer-password', this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
         </div>
         <div class="mt-4 flex gap-2">
           <button onclick="generateStrongPassword()" class="btn-secondary flex-1 py-2 rounded text-xs">⚡ Gjenero Passphrase</button>
           <button onclick="saveAnalysisToDb()" class="btn-primary flex-1 py-2 rounded text-xs">💾 Ruaj Analizën</button>
         </div>
       </div>
+
+      <!-- Strength Bar -->
       <div class="card rounded p-6">
         <div class="text-xs font-mono text-cyber-muted mb-4">// FORCA</div>
         <div id="strength-label" class="font-display font-700 text-2xl text-cyber-muted mb-3">—</div>
         <div class="w-full bg-cyber-bg rounded-full h-3 mb-2 overflow-hidden">
           <div id="strength-bar" class="strength-bar h-3 rounded-full w-0 bg-cyber-muted"></div>
         </div>
-        <div class="flex justify-between text-xs text-cyber-muted font-mono"><span>Shumë Dobët</span><span>Mesatare</span><span>Shumë Fortë</span></div>
+        <div class="flex justify-between text-xs text-cyber-muted font-mono">
+          <span>Shumë Dobët</span><span>Dobët</span><span>Mesatare</span><span>Fortë</span><span>Shumë Fortë</span>
+        </div>
       </div>
+
+      <!-- Entropy -->
       <div class="card rounded p-6">
         <div class="text-xs font-mono text-cyber-muted mb-4">// ENTROPIA SHANNON: H = L × log₂(N)</div>
         <div class="grid grid-cols-3 gap-3 mb-4">
-          <div class="bg-cyber-bg rounded p-3 text-center"><div class="text-cyber-muted text-xs mb-1">L (gjatësia)</div><div id="entropy-L" class="text-cyber-accent font-mono font-700 text-xl">0</div></div>
-          <div class="bg-cyber-bg rounded p-3 text-center"><div class="text-cyber-muted text-xs mb-1">N (alfabeti)</div><div id="entropy-N" class="text-cyber-accent font-mono font-700 text-xl">0</div></div>
-          <div class="bg-cyber-bg rounded p-3 text-center"><div class="text-cyber-muted text-xs mb-1">H (bits)</div><div id="entropy-H" class="text-cyber-purple font-mono font-700 text-xl">0</div></div>
+          <div class="bg-cyber-bg rounded p-3 text-center">
+            <div class="text-cyber-muted text-xs mb-1">L (gjatësia)</div>
+            <div id="entropy-L" class="text-cyber-accent font-mono font-700 text-xl">0</div>
+          </div>
+          <div class="bg-cyber-bg rounded p-3 text-center">
+            <div class="text-cyber-muted text-xs mb-1">N (alfabeti)</div>
+            <div id="entropy-N" class="text-cyber-accent font-mono font-700 text-xl">0</div>
+          </div>
+          <div class="bg-cyber-bg rounded p-3 text-center">
+            <div class="text-cyber-muted text-xs mb-1">H (bits)</div>
+            <div id="entropy-H" class="text-cyber-purple font-mono font-700 text-xl">0</div>
+          </div>
         </div>
-        <div class="entropy-formula text-xs"><span class="text-cyber-muted">Llogaritja: </span><span id="entropy-formula-display" class="text-cyber-purple">H = 0 × log₂(0) = 0 bits</span></div>
+        <div class="entropy-formula text-xs">
+          <span class="text-cyber-muted">Llogaritja: </span>
+          <span id="entropy-formula-display" class="text-cyber-purple">H = 0 × log₂(0) = 0 bits</span>
+        </div>
+        <div class="mt-3 text-xs text-cyber-muted">
+          <div class="flex justify-between py-1 border-b border-cyber-border"><span>Vetëm numra (0-9)</span><span class="text-cyber-accent">N = 10</span></div>
+          <div class="flex justify-between py-1 border-b border-cyber-border"><span>Shkronja të vogla (a-z)</span><span class="text-cyber-accent">N = 26</span></div>
+          <div class="flex justify-between py-1 border-b border-cyber-border"><span>Shkronja të mëdha (A-Z)</span><span class="text-cyber-accent">N = 26</span></div>
+          <div class="flex justify-between py-1"><span>Simbole (32)</span><span class="text-cyber-accent">N = 32</span></div>
+        </div>
       </div>
     </div>
+
+    <!-- NIST Checklist -->
     <div class="space-y-4">
       <div class="card rounded p-6">
-        <div class="text-xs font-mono text-cyber-muted mb-4">// NIST SP 800-63B</div>
-        <div class="space-y-3">
-          <div class="flex items-start gap-3"><span id="check-length-icon">○</span><div><div class="text-sm text-cyber-muted">Minimum 8 karaktere</div><div class="text-xs mt-0.5" id="check-length-detail"></div></div></div>
-          <div class="flex items-start gap-3"><span id="check-upper-icon">○</span><div class="text-sm text-cyber-muted">Shkronja të mëdha (A-Z)</div></div>
-          <div class="flex items-start gap-3"><span id="check-lower-icon">○</span><div class="text-sm text-cyber-muted">Shkronja të vogla (a-z)</div></div>
-          <div class="flex items-start gap-3"><span id="check-number-icon">○</span><div class="text-sm text-cyber-muted">Numra (0-9)</div></div>
-          <div class="flex items-start gap-3"><span id="check-symbol-icon">○</span><div class="text-sm text-cyber-muted">Simbole (!@#$...)</div></div>
-          <div class="flex items-start gap-3"><span id="check-common-icon">○</span><div><div class="text-sm text-cyber-muted">Nuk është fjalëkalim i zakonshëm</div><div class="text-xs mt-0.5" id="check-common-detail"></div></div></div>
-          <div class="flex items-start gap-3"><span id="check-repeat-icon">○</span><div class="text-sm text-cyber-muted">Pa karaktere të përsëritura</div></div>
-          <div class="flex items-start gap-3"><span id="check-sequential-icon">○</span><div class="text-sm text-cyber-muted">Pa sekuenca tastiere (qwerty, 12345)</div></div>
+        <div class="text-xs font-mono text-cyber-muted mb-4">// NIST SP 800-63B KRITERET</div>
+        <div class="space-y-3" id="nist-checks">
+          <div class="flex items-start gap-3" id="check-length">
+            <span class="text-xl leading-none" id="check-length-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Minimum 8 karaktere <span class="text-cyber-accent">(NIST: min 8, rekomandon 15+)</span></div><div class="text-xs text-cyber-muted mt-0.5" id="check-length-detail"></div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-upper">
+            <span class="text-xl leading-none" id="check-upper-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Shkronja të mëdha (A-Z)</div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-lower">
+            <span class="text-xl leading-none" id="check-lower-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Shkronja të vogla (a-z)</div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-number">
+            <span class="text-xl leading-none" id="check-number-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Numra (0-9)</div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-symbol">
+            <span class="text-xl leading-none" id="check-symbol-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Simbole (!@#$%...)</div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-common">
+            <span class="text-xl leading-none" id="check-common-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Nuk është fjalëkalim i zakonshëm</div><div class="text-xs text-cyber-muted mt-0.5" id="check-common-detail"></div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-repeat">
+            <span class="text-xl leading-none" id="check-repeat-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Pa karaktere të përsëritura (aaa, 111)</div></div>
+          </div>
+          <div class="flex items-start gap-3" id="check-sequential">
+            <span class="text-xl leading-none" id="check-sequential-icon">○</span>
+            <div><div class="text-sm text-cyber-muted">Pa sekuenca tastiere (qwerty, 12345)</div></div>
+          </div>
         </div>
       </div>
+
+      <!-- ISO 27001 -->
       <div class="card rounded p-6">
-        <div class="text-xs font-mono text-cyber-muted mb-4">// ISO 27001:2022</div>
+        <div class="text-xs font-mono text-cyber-muted mb-4">// ISO 27001:2022 — KLAUZOLA A.9.4</div>
         <div class="space-y-2 text-xs text-cyber-muted">
-          <div class="flex items-center gap-2"><span id="iso-length-icon">○</span> <span id="iso-length">Minimum 12 karaktere</span></div>
-          <div class="flex items-center gap-2"><span id="iso-complexity-icon">○</span> <span id="iso-complexity">Kompleksitet i lartë (3+ lloje)</span></div>
-          <div class="flex items-center gap-2"><span id="iso-entropy-icon">○</span> <span id="iso-entropy">Entropi ≥ 50 bits</span></div>
+          <div class="flex items-center gap-2" id="iso-length"><span id="iso-length-icon">○</span> Minimum 12 karaktere (ISO rekomandon 12+)</div>
+          <div class="flex items-center gap-2" id="iso-complexity"><span id="iso-complexity-icon">○</span> Kompleksitet i lartë (≥3 lloje karakteresh)</div>
+          <div class="flex items-center gap-2" id="iso-entropy"><span id="iso-entropy-icon">○</span> Entropi ≥ 50 bits</div>
+          <div class="flex items-center gap-2"><span class="text-cyber-muted">→</span> Ndryshim vetëm kur ka dyshim compromise</div>
+          <div class="flex items-center gap-2"><span class="text-cyber-muted">→</span> Aktivizo MFA ku është e mundur</div>
+          <div class="flex items-center gap-2"><span class="text-cyber-muted">→</span> Përdor Password Manager</div>
         </div>
       </div>
+
+      <!-- Character Breakdown -->
       <div class="card rounded p-4">
         <div class="text-xs font-mono text-cyber-muted mb-3">// PËRBËRJA</div>
-        <div class="grid grid-cols-4 gap-2 text-center text-xs">
+        <div class="grid grid-cols-4 gap-2 text-center text-xs" id="char-breakdown">
           <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-muted">Majuscule</div><div id="count-upper" class="text-cyber-accent font-mono font-700 text-lg">0</div></div>
           <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-muted">Minuscule</div><div id="count-lower" class="text-cyber-accent font-mono font-700 text-lg">0</div></div>
           <div class="bg-cyber-bg rounded p-2"><div class="text-cyber-muted">Numra</div><div id="count-numbers" class="text-cyber-accent font-mono font-700 text-lg">0</div></div>
@@ -301,136 +469,108 @@ tr:hover td{background:#1e1e3033}
   </div>
 </div>
 
-<!-- SECTION 4: CRACK SIMULATOR -->
+<!-- ===== SECTION 4: CRACK SIMULATOR ===== -->
 <div id="section-cracker" class="section">
   <div class="mb-8">
     <div class="text-cyber-muted text-xs font-mono mb-2">04 / CRACK SIMULATOR</div>
     <h2 class="font-display font-800 text-3xl text-white">Password <span class="text-cyber-red">Crack Simulator</span></h2>
+    <p class="text-cyber-muted text-sm mt-2">Simulо sa kohë i duhet një sulmuesi të thyejë fjalëkalimin tënd. Bazohet në fuqinë reale llogaritëse.</p>
   </div>
+
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="space-y-4">
       <div class="card rounded p-6">
         <div class="text-xs font-mono text-cyber-muted mb-4">// FJALËKALIMI PËR TEST</div>
         <div class="relative">
           <input type="password" id="crack-password" placeholder="shkruaj fjalëkalimin..." class="terminal-input w-full px-4 py-3 rounded text-sm pr-10" oninput="simulateCrack()">
-          <button onclick="toggleVisibility('crack-password',this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
+          <button onclick="toggleVisibility('crack-password', this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
         </div>
       </div>
+
+      <!-- Hardware -->
       <div class="card rounded p-6">
         <div class="text-xs font-mono text-cyber-muted mb-4">// KAPACITETI LLOGARITËS</div>
-        <select id="crack-hardware" class="terminal-input w-full px-4 py-3 rounded text-sm" onchange="simulateCrack()">
+        <select id="crack-hardware" class="terminal-input w-full px-4 py-3 rounded text-sm mb-3" onchange="simulateCrack()">
           <option value="1e6">Kompjuter i vjetër (10⁶ guess/sec)</option>
           <option value="1e9">PC i zakonshëm (10⁹ guess/sec)</option>
           <option value="1e10" selected>GPU modern (10¹⁰ guess/sec)</option>
           <option value="1e12">Cluster GPU (10¹² guess/sec)</option>
           <option value="1e15">Superkompjuter (10¹⁵ guess/sec)</option>
         </select>
-        <div class="text-xs text-cyber-muted mt-2">* RTX 4090 arrin ~68 miliard SHA-256 guess/sec</div>
+        <div class="text-xs text-cyber-muted">* RTX 4090 arrin ~68 miliard SHA-256 guess/sec</div>
+      </div>
+
+      <!-- Attack Types Info -->
+      <div class="card rounded p-4">
+        <div class="text-xs font-mono text-cyber-muted mb-3">// LLOJET E SULMEVE</div>
+        <div class="space-y-2 text-xs">
+          <div class="flex gap-2 items-start"><span class="text-cyber-red mt-0.5">⚡</span><div><span class="text-white">Brute Force</span><span class="text-cyber-muted"> — provon çdo kombinim të mundshëm nga N^L mundësi</span></div></div>
+          <div class="flex gap-2 items-start"><span class="text-cyber-yellow mt-0.5">📖</span><div><span class="text-white">Dictionary Attack</span><span class="text-cyber-muted"> — ~10M fjalë të zakonshme + variante</span></div></div>
+          <div class="flex gap-2 items-start"><span class="text-cyber-purple mt-0.5">🎯</span><div><span class="text-white">Credential Stuffing</span><span class="text-cyber-muted"> — lista nga data breaches (RockYou, LinkedIn)</span></div></div>
+        </div>
       </div>
     </div>
+
+    <!-- Results -->
     <div class="space-y-4">
-      <div class="text-xs font-mono text-cyber-muted mb-1">// REZULTATET</div>
-      <div class="card rounded p-5">
-        <div class="flex items-center gap-2 mb-3"><span class="text-cyber-red">⚡</span><span class="font-display font-700 text-white text-sm">Brute Force</span></div>
-        <div class="text-xs text-cyber-muted mb-1">Kombinime: <span id="bf-combinations" class="text-cyber-accent font-mono">—</span></div>
-        <div class="text-xs text-cyber-muted mb-3">Koha: <span id="bf-time" class="text-cyber-red font-mono font-700 text-lg">—</span></div>
-        <div class="w-full bg-cyber-bg rounded-full h-2 overflow-hidden"><div id="bf-bar" class="h-2 rounded-full w-0 transition-all duration-1000" style="background:#ff3d71"></div></div>
+      <div class="text-xs font-mono text-cyber-muted mb-1">// REZULTATET E SIMULIMIT</div>
+
+      <div class="card rounded p-5" id="crack-result-bf">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-cyber-red">⚡</span>
+          <span class="font-display font-700 text-white text-sm">Brute Force Attack</span>
+        </div>
+        <div class="text-xs text-cyber-muted mb-2">Kombinime totale: <span id="bf-combinations" class="text-cyber-accent font-mono">—</span></div>
+        <div class="text-xs text-cyber-muted mb-3">Koha mesatare: <span id="bf-time" class="text-cyber-red font-mono font-700 text-lg">—</span></div>
+        <div class="w-full bg-cyber-bg rounded-full h-2 overflow-hidden">
+          <div id="bf-bar" class="crack-bar h-2 rounded-full w-0" style="background:#ff3d71"></div>
+        </div>
         <div id="bf-verdict" class="text-xs mt-2 text-cyber-muted"></div>
       </div>
-      <div class="card rounded p-5">
-        <div class="flex items-center gap-2 mb-3"><span class="text-cyber-yellow">📖</span><span class="font-display font-700 text-white text-sm">Dictionary Attack</span></div>
+
+      <div class="card rounded p-5" id="crack-result-dict">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-cyber-yellow">📖</span>
+          <span class="font-display font-700 text-white text-sm">Dictionary Attack</span>
+        </div>
+        <div class="text-xs text-cyber-muted mb-2">Fjalë në fjalorin e sulmuesit: <span class="text-cyber-accent font-mono">~10,000,000</span></div>
         <div class="text-xs text-cyber-muted mb-3">Koha: <span id="dict-time" class="text-cyber-yellow font-mono font-700 text-lg">—</span></div>
-        <div class="w-full bg-cyber-bg rounded-full h-2 overflow-hidden"><div id="dict-bar" class="h-2 rounded-full w-0 transition-all duration-1000" style="background:#ffcf40"></div></div>
+        <div class="w-full bg-cyber-bg rounded-full h-2 overflow-hidden">
+          <div id="dict-bar" class="crack-bar h-2 rounded-full w-0" style="background:#ffcf40"></div>
+        </div>
         <div id="dict-verdict" class="text-xs mt-2 text-cyber-muted"></div>
       </div>
-      <div class="card rounded p-5">
-        <div class="flex items-center gap-2 mb-3"><span class="text-cyber-purple">🎯</span><span class="font-display font-700 text-white text-sm">Credential Stuffing</span></div>
-        <div class="text-xs text-cyber-muted mb-3">Probabiliteti: <span id="cs-prob" class="text-cyber-purple font-mono font-700 text-lg">—</span></div>
-        <div id="cs-verdict" class="text-xs text-cyber-muted"></div>
+
+      <div class="card rounded p-5" id="crack-result-cs">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-cyber-purple">🎯</span>
+          <span class="font-display font-700 text-white text-sm">Credential Stuffing</span>
+        </div>
+        <div class="text-xs text-cyber-muted mb-2">Database: <span class="text-cyber-accent font-mono">RockYou (32M), LinkedIn (117M)</span></div>
+        <div class="text-xs text-cyber-muted mb-3">Probabiliteti i gjetjes: <span id="cs-prob" class="text-cyber-purple font-mono font-700 text-lg">—</span></div>
+        <div id="cs-verdict" class="text-xs text-cyber-muted mt-2"></div>
       </div>
-      <div class="card rounded p-4" style="border-color:#00e5ff44">
+
+      <!-- Summary -->
+      <div class="card rounded p-4 border-cyber-accent/30" style="border-color:#00e5ff44">
         <div class="text-xs font-mono text-cyber-muted mb-2">// REKOMANDIMI NIST</div>
-        <div id="crack-recommendation" class="text-xs text-cyber-muted leading-relaxed">— shkruaj fjalëkalimin —</div>
+        <div id="crack-recommendation" class="text-xs text-cyber-muted leading-relaxed">— shkruaj fjalëkalimin për të parë rekomandimet —</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- SECTION 5: POLICY -->
-<div id="section-policy" class="section">
-  <div class="mb-8">
-    <div class="text-cyber-muted text-xs font-mono mb-2">05 / POLITIKAT</div>
-    <h2 class="font-display font-800 text-3xl text-white">Krahasimi i <span class="text-cyber-yellow">Politikave</span></h2>
-  </div>
-  <div class="card rounded p-6 mb-6">
-    <div class="text-xs font-mono text-cyber-muted mb-4">// ORGANIZATAT SHQIPTARE</div>
-    <div class="overflow-x-auto">
-      <table>
-        <thead><tr><th>Organizata</th><th>Min. Gjatësi</th><th>Kompleksitet</th><th>MFA</th><th>Skadim</th><th>Blacklist</th><th>Vlerësimi</th></tr></thead>
-        <tbody class="text-xs font-mono">
-          <tr><td class="text-white font-display font-600">AKSHI</td><td class="nist-warn">8 karakter</td><td class="nist-warn">E+m+N</td><td class="nist-bad">Jo</td><td class="nist-warn">90 ditë</td><td class="nist-bad">Jo</td><td><span class="tag bg-cyber-yellow/10 text-cyber-yellow">⚠ MESATARE</span></td></tr>
-          <tr><td class="text-white font-display font-600">Banka e Shqipërisë</td><td class="nist-ok">10 karakter</td><td class="nist-ok">E+m+N+S</td><td class="nist-ok">Po (SMS)</td><td class="nist-warn">60 ditë</td><td class="nist-bad">Jo</td><td><span class="tag bg-cyber-accent/10 text-cyber-accent">◈ MIRË</span></td></tr>
-          <tr><td class="text-white font-display font-600">Raiffeisen Bank AL</td><td class="nist-ok">8 karakter</td><td class="nist-ok">E+m+N+S</td><td class="nist-ok">Po (App)</td><td class="nist-ok">Pa skadim</td><td class="nist-bad">Jo</td><td><span class="tag bg-cyber-accent/10 text-cyber-accent">◈ MIRË</span></td></tr>
-          <tr><td class="text-white font-display font-600">Universiteti i Tiranës</td><td class="nist-bad">6 karakter</td><td class="nist-bad">Opsionale</td><td class="nist-bad">Jo</td><td class="nist-warn">Vjetor</td><td class="nist-bad">Jo</td><td><span class="tag bg-cyber-red/10 text-cyber-red">✗ DOBËT</span></td></tr>
-          <tr><td class="text-white font-display font-600">e-Albania</td><td class="nist-warn">8 karakter</td><td class="nist-warn">E+m+N</td><td class="nist-warn">Opsionale</td><td class="nist-warn">180 ditë</td><td class="nist-bad">Jo</td><td><span class="tag bg-cyber-yellow/10 text-cyber-yellow">⚠ MESATARE</span></td></tr>
-          <tr><td class="text-white font-display font-600">Vodafone Albania</td><td class="nist-warn">8 karakter</td><td class="nist-ok">E+m+N+S</td><td class="nist-ok">Po (SMS)</td><td class="nist-ok">Pa skadim</td><td class="nist-bad">Jo</td><td><span class="tag bg-cyber-accent/10 text-cyber-accent">◈ MIRË</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="card rounded p-6 mb-6">
-    <div class="text-xs font-mono text-cyber-muted mb-4">// NIST vs ISO 27001:2022</div>
-    <div class="overflow-x-auto">
-      <table>
-        <thead><tr><th>Kriteri</th><th>Praktika e Vjetër</th><th>NIST SP 800-63B</th><th>SP 800-63B-4 (2024)</th><th>ISO 27001:2022</th></tr></thead>
-        <tbody class="text-xs font-mono">
-          <tr><td class="text-cyber-muted">Min. Gjatësi</td><td class="nist-bad">6-8 kar.</td><td class="nist-warn">8 kar.</td><td class="nist-ok">15 kar.</td><td class="nist-ok">12 kar.</td></tr>
-          <tr><td class="text-cyber-muted">Ndryshim Periodik</td><td class="nist-bad">Çdo 90 ditë</td><td class="nist-ok">Vetëm pas compromise</td><td class="nist-ok">Vetëm pas compromise</td><td class="nist-ok">Vetëm pas compromise</td></tr>
-          <tr><td class="text-cyber-muted">Blacklist Check</td><td class="nist-bad">Jo</td><td class="nist-ok">Po</td><td class="nist-ok">Po</td><td class="nist-ok">Po</td></tr>
-          <tr><td class="text-cyber-muted">MFA</td><td class="nist-bad">N/A</td><td class="nist-ok">Rekomandohet</td><td class="nist-ok">I detyrueshëm</td><td class="nist-ok">Rekomandohet</td></tr>
-          <tr><td class="text-cyber-muted">FIDO2/WebAuthn</td><td class="nist-bad">N/A</td><td class="nist-warn">Opsionale</td><td class="nist-ok">Rekomandohet</td><td class="nist-warn">Rekomandohet</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-  <div class="card rounded p-6" style="border-color:#00e5ff44">
-    <div class="text-xs font-mono text-cyber-accent mb-4">// POLITIKA E PROPOZUAR PËR SHQIPËRINË</div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-      <div>
-        <div class="font-display font-700 text-white mb-3">✓ Detyrimisht</div>
-        <div class="space-y-2 text-cyber-muted">
-          <div class="flex gap-2"><span class="text-cyber-green">→</span> Minimum 12 karaktere</div>
-          <div class="flex gap-2"><span class="text-cyber-green">→</span> Kontroll ndaj listave të komprometuara</div>
-          <div class="flex gap-2"><span class="text-cyber-green">→</span> Bcrypt/Argon2 për hashing</div>
-          <div class="flex gap-2"><span class="text-cyber-green">→</span> MFA i detyrueshëm për sisteme kritike</div>
-          <div class="flex gap-2"><span class="text-cyber-green">→</span> Lejo paste në fushat e fjalëkalimit</div>
-          <div class="flex gap-2"><span class="text-cyber-green">→</span> Bllokim pas 5-10 tentativave</div>
-        </div>
-      </div>
-      <div>
-        <div class="font-display font-700 text-white mb-3">✗ Hiqni</div>
-        <div class="space-y-2 text-cyber-muted">
-          <div class="flex gap-2"><span class="text-cyber-red">→</span> Ndryshim i detyruar periodik</div>
-          <div class="flex gap-2"><span class="text-cyber-red">→</span> Rregulla strikte kompleksiteti</div>
-          <div class="flex gap-2"><span class="text-cyber-red">→</span> Kufizim gjatësie maksimale</div>
-          <div class="flex gap-2"><span class="text-cyber-red">→</span> Pyetje sigurie si rikuperim</div>
-          <div class="flex gap-2"><span class="text-cyber-red">→</span> SMS OTP si i vetmi faktor</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- SECTION 6: AUTH -->
+<!-- ===== SECTION 5: AUTH DEMO ===== -->
 <div id="section-auth" class="section">
   <div class="mb-8">
-    <div class="text-cyber-muted text-xs font-mono mb-2">06 / AUTH DEMO</div>
+    <div class="text-cyber-muted text-xs font-mono mb-2">05 / AUTH DEMO</div>
     <h2 class="font-display font-800 text-3xl text-white">Autentifikimi <span class="text-cyber-purple">Real</span></h2>
-    <p class="text-cyber-muted text-sm mt-2">Login real me Supabase + MFA me Google Authenticator (TOTP).</p>
+    <p class="text-cyber-muted text-sm mt-2">Demo i autentifikimit me Supabase. Të dhënat ruhen në PostgreSQL me RLS.</p>
   </div>
 
+  <!-- Auth Forms -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="auth-forms">
-    <!-- LOGIN -->
+    <!-- Login -->
     <div class="card rounded p-6">
       <div class="text-xs font-mono text-cyber-muted mb-4">// KYÇU NË SISTEM</div>
       <div class="space-y-4">
@@ -442,132 +582,126 @@ tr:hover td{background:#1e1e3033}
           <label class="text-xs text-cyber-muted block mb-2">FJALËKALIMI</label>
           <div class="relative">
             <input type="password" id="login-password" placeholder="fjalëkalimi..." class="terminal-input w-full px-4 py-3 rounded text-sm pr-10">
-            <button onclick="toggleVisibility('login-password',this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
+            <button onclick="toggleVisibility('login-password', this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
           </div>
         </div>
-        <button onclick="handleLogin()" id="login-btn" class="btn-primary w-full py-3 rounded text-sm">Kyçu →</button>
-
-        <!-- MFA STEP — shfaqet vetem nese MFA eshte aktive -->
-        <div id="mfa-step" class="hidden space-y-3 rounded p-4" style="border:1px solid #a78bfa66">
-          <div class="text-xs font-mono text-cyber-purple">// HAPI 2 — TOTP MFA</div>
-          <div class="text-xs text-cyber-muted">Hap <span class="text-white font-mono">Google Authenticator</span> dhe fut kodin 6-shifror:</div>
-          <input type="text" id="mfa-code" placeholder="000000" maxlength="6" class="terminal-input w-full px-4 py-3 rounded text-2xl text-center tracking-widest" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-          <button onclick="handleMfaVerify()" class="btn-primary w-full py-2 rounded text-sm">✓ Verifiko Kodin</button>
-          <button onclick="cancelMfa()" class="btn-secondary w-full py-2 rounded text-xs">← Kthehu</button>
-        </div>
+        <button onclick="handleLogin()" class="btn-primary w-full py-3 rounded text-sm">Kyçu →</button>
+        <div class="text-xs text-cyber-muted text-center">Nuk ke llogari? <span class="text-cyber-accent cursor-pointer" onclick="document.getElementById('register-email').focus()">Regjistrohu</span></div>
       </div>
     </div>
 
-    <!-- LLOGARITE -->
-    <div class="card rounded p-6" style="border-color:#a78bfa44">
-      <div class="text-xs font-mono text-cyber-purple mb-4">// LLOGARITË E SISTEMIT</div>
+    <!-- Register -->
+    <div class="card rounded p-6">
+      <div class="text-xs font-mono text-cyber-muted mb-4">// KRIJO LLOGARI</div>
       <div class="space-y-4">
-        <div class="text-xs text-cyber-muted leading-relaxed">Llogaritë krijohen nga administratori në <span class="text-cyber-accent">Supabase Dashboard</span>. Signup publik është i çaktivizuar.</div>
-        <div class="bg-cyber-bg rounded p-4 space-y-3">
-          <div class="text-xs font-mono text-cyber-muted mb-2">// LLOGARITË AKTIVE</div>
-          <div class="flex items-center justify-between"><span class="text-cyber-accent font-mono text-sm">ermir@test.com</span><span class="tag bg-cyber-green/10 text-cyber-green">aktive</span></div>
-          <div class="flex items-center justify-between"><span class="text-cyber-accent font-mono text-sm">eluert@test.com</span><span class="tag bg-cyber-green/10 text-cyber-green">aktive</span></div>
+        <div>
+          <label class="text-xs text-cyber-muted block mb-2">EMAIL</label>
+          <input type="email" id="register-email" placeholder="email@test.com" class="terminal-input w-full px-4 py-3 rounded text-sm">
         </div>
-        <div class="bg-cyber-bg rounded p-3 text-xs text-cyber-muted">
-          <span class="text-cyber-yellow font-mono">// RLS aktive</span><br>
-          Çdo user sheh vetëm të dhënat e tij.<br>
-          Policy: <span class="text-cyber-accent font-mono">auth.uid() = user_id</span>
+        <div>
+          <label class="text-xs text-cyber-muted block mb-2">FJALËKALIMI</label>
+          <div class="relative">
+            <input type="password" id="register-password" placeholder="min 8 karaktere..." class="terminal-input w-full px-4 py-3 rounded text-sm pr-10" oninput="checkRegisterStrength()">
+            <button onclick="toggleVisibility('register-password', this)" class="absolute right-3 top-3 text-cyber-muted hover:text-cyber-accent text-xs">👁</button>
+          </div>
+          <div class="w-full bg-cyber-bg rounded-full h-1.5 mt-2 overflow-hidden">
+            <div id="register-strength-bar" class="h-1.5 rounded-full w-0 transition-all duration-300 bg-cyber-muted"></div>
+          </div>
+          <div id="register-strength-label" class="text-xs text-cyber-muted mt-1"></div>
         </div>
+        <button onclick="handleRegister()" class="btn-primary w-full py-3 rounded text-sm">Regjistrohu →</button>
       </div>
     </div>
   </div>
 
-  <!-- DASHBOARD pas login -->
-  <div id="auth-dashboard" class="hidden mt-6 space-y-6">
-    <div class="card rounded p-6" style="border-color:#00ff9d44">
+  <!-- Logged In Dashboard -->
+  <div id="auth-dashboard" class="hidden">
+    <div class="card rounded p-6 mb-6" style="border-color:#00ff9d44">
       <div class="text-xs font-mono text-cyber-green mb-4">// SESIONI AKTIV</div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-cyber-bg rounded p-4"><div class="text-xs text-cyber-muted mb-1">PËRDORUESI</div><div id="dashboard-email" class="text-cyber-accent font-mono text-sm"></div></div>
-        <div class="bg-cyber-bg rounded p-4"><div class="text-xs text-cyber-muted mb-1">USER ID</div><div id="dashboard-uid" class="text-cyber-yellow font-mono text-xs break-all"></div></div>
-        <div class="bg-cyber-bg rounded p-4"><div class="text-xs text-cyber-muted mb-1">KYÇUR NGA</div><div id="dashboard-time" class="text-cyber-green font-mono text-sm"></div></div>
+        <div class="bg-cyber-bg rounded p-4">
+          <div class="text-xs text-cyber-muted mb-1">PËRDORUESI</div>
+          <div id="dashboard-email" class="text-cyber-accent font-mono text-sm"></div>
+        </div>
+        <div class="bg-cyber-bg rounded p-4">
+          <div class="text-xs text-cyber-muted mb-1">USER ID</div>
+          <div id="dashboard-uid" class="text-cyber-yellow font-mono text-xs break-all"></div>
+        </div>
+        <div class="bg-cyber-bg rounded p-4">
+          <div class="text-xs text-cyber-muted mb-1">KYÇUR QË NGA</div>
+          <div id="dashboard-time" class="text-cyber-green font-mono text-sm"></div>
+        </div>
       </div>
     </div>
 
-    <!-- MFA SETUP CARD -->
-    <div class="card rounded p-6" style="border-color:#a78bfa44">
-      <div class="text-xs font-mono text-cyber-purple mb-4">// MULTI-FACTOR AUTHENTICATION (TOTP)</div>
-      <div id="mfa-status-display" class="mb-4"></div>
-
-      <!-- QR Enroll Section -->
-      <div id="mfa-enroll-section" class="hidden space-y-4">
-        <div class="text-xs text-cyber-muted">Skano me <span class="text-white font-mono">Google Authenticator</span>:</div>
-        <div id="qr-container" class="flex justify-center bg-white rounded p-4 w-fit mx-auto min-h-48 items-center">
-          <div class="text-gray-400 text-xs">Duke gjeneruar QR...</div>
-        </div>
-        <div class="text-xs text-center text-cyber-muted">Manual secret: <span id="totp-secret" class="text-cyber-yellow font-mono text-xs break-all"></span></div>
-        <div>
-          <label class="text-xs text-cyber-muted block mb-2">FUT KODIN PAS SKANIMIT</label>
-          <input type="text" id="enroll-code" placeholder="000000" maxlength="6" class="terminal-input w-full px-4 py-3 rounded text-2xl text-center tracking-widest" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-        </div>
-        <button onclick="verifyEnrollment()" class="btn-primary w-full py-2 rounded text-sm">✓ Konfirmo MFA</button>
-        <button onclick="cancelEnroll()" class="btn-secondary w-full py-2 rounded text-xs">← Anulo</button>
-      </div>
-
-      <div id="mfa-action-btns" class="flex gap-3">
-        <button onclick="startMfaEnroll()" id="btn-enable-mfa" class="btn-primary px-5 py-2 rounded text-sm">🔐 Aktivizo MFA</button>
-        <button onclick="disableMfa()" id="btn-disable-mfa" class="hidden btn-secondary px-5 py-2 rounded text-sm" style="color:#ff3d71;border-color:#ff3d7144">Çaktivizo MFA</button>
-      </div>
-    </div>
-
-    <!-- JWT -->
-    <div class="card rounded p-6">
-      <div class="text-xs font-mono text-cyber-muted mb-4">// JWT TOKEN</div>
+    <!-- JWT Info -->
+    <div class="card rounded p-6 mb-6">
+      <div class="text-xs font-mono text-cyber-muted mb-4">// JWT TOKEN (session)</div>
+      <div class="text-xs text-cyber-muted mb-2">Supabase Auth përdor JWT (JSON Web Tokens) për të menaxhuar sesionet. Ky token dërgohet me çdo kërkesë API.</div>
       <div class="grid grid-cols-3 gap-3 text-xs text-center">
-        <div class="bg-cyber-bg rounded p-3"><div class="text-cyber-red font-mono font-700 mb-1">HEADER</div><div class="text-cyber-muted">Algorithm + Type</div></div>
-        <div class="bg-cyber-bg rounded p-3"><div class="text-cyber-yellow font-mono font-700 mb-1">PAYLOAD</div><div class="text-cyber-muted">User ID, Email, Expiry</div></div>
-        <div class="bg-cyber-bg rounded p-3"><div class="text-cyber-green font-mono font-700 mb-1">SIGNATURE</div><div class="text-cyber-muted">HMAC-SHA256</div></div>
+        <div class="bg-cyber-bg rounded p-3"><div class="text-cyber-red font-mono font-700 mb-1">HEADER</div><div class="text-cyber-muted">Algorithm + Type</div><div class="text-cyber-red text-xs mt-1">eyJhbGc...</div></div>
+        <div class="bg-cyber-bg rounded p-3"><div class="text-cyber-yellow font-mono font-700 mb-1">PAYLOAD</div><div class="text-cyber-muted">User ID, Email, Expiry</div><div class="text-cyber-yellow text-xs mt-1">eyJzdWI...</div></div>
+        <div class="bg-cyber-bg rounded p-3"><div class="text-cyber-green font-mono font-700 mb-1">SIGNATURE</div><div class="text-cyber-muted">HMAC-SHA256</div><div class="text-cyber-green text-xs mt-1">SflKxwR...</div></div>
       </div>
       <div id="jwt-display" class="mt-4 bg-cyber-bg rounded p-3 text-xs font-mono text-cyber-muted break-all hidden"></div>
-      <button onclick="toggleJWT()" class="text-cyber-accent text-xs mt-2 hover:underline">Shfaq JWT token →</button>
+      <button onclick="toggleJWT()" class="text-cyber-accent text-xs mt-2 hover:underline">Shfaq token-in →</button>
+    </div>
+
+    <!-- RLS Explanation -->
+    <div class="card rounded p-4">
+      <div class="text-xs font-mono text-cyber-muted mb-3">// ROW LEVEL SECURITY (RLS)</div>
+      <div class="text-xs text-cyber-muted leading-relaxed">
+        Supabase RLS garanton që çdo user sheh <span class="text-cyber-green">vetëm të dhënat e tij</span>. 
+        Policy aktive: <span class="text-cyber-accent font-mono">auth.uid() = user_id</span> — çdo query filtrohet automatikisht nga PostgreSQL, pa kod shtesë në frontend.
+      </div>
     </div>
   </div>
 </div>
 
-<!-- SECTION 7: HISTORY -->
+<!-- ===== SECTION 7: HISTORY ===== -->
 <div id="section-history" class="section">
   <div class="mb-8">
-    <div class="text-cyber-muted text-xs font-mono mb-2">07 / HISTORIKU</div>
+    <div class="text-cyber-muted text-xs font-mono mb-2">06 / HISTORIKU</div>
     <h2 class="font-display font-800 text-3xl text-white">Të Dhënat <span class="text-cyber-accent">Personale</span></h2>
     <p class="text-cyber-muted text-sm mt-2">Histori e operacioneve — i shikueshëm vetëm nga ti (RLS aktive).</p>
   </div>
+
   <div id="history-auth-prompt" class="card rounded p-8 text-center">
     <div class="text-4xl mb-4">🔒</div>
     <div class="font-display font-700 text-white mb-2">Kërkohet Autentifikim</div>
     <div class="text-cyber-muted text-sm mb-4">Kyçu për të parë historikun tënd</div>
     <button onclick="showSection('auth')" class="btn-primary px-6 py-2 rounded text-sm">Kyçu →</button>
   </div>
+
   <div id="history-content" class="hidden space-y-6">
     <div class="flex gap-3 mb-6">
-      <button onclick="loadHistory('hash')" id="hist-btn-hash" class="btn-secondary px-4 py-2 rounded text-xs">Hash History</button>
-      <button onclick="loadHistory('analysis')" id="hist-btn-analysis" class="btn-secondary px-4 py-2 rounded text-xs">Analizat</button>
-      <button onclick="clearHistory()" class="btn-secondary px-4 py-2 rounded text-xs" style="color:#ff3d71;border-color:#ff3d7133">Fshi Historikun</button>
+      <button onclick="loadHistory('hash')" class="btn-secondary px-4 py-2 rounded text-xs active-history" id="hist-btn-hash">Hash History</button>
+      <button onclick="loadHistory('analysis')" class="btn-secondary px-4 py-2 rounded text-xs" id="hist-btn-analysis">Analizat</button>
+      <button onclick="clearHistory()" class="btn-secondary px-4 py-2 rounded text-xs text-cyber-red border-cyber-red/30">Fshi Historikun</button>
     </div>
+
     <div id="history-table-container" class="card rounded p-6">
       <div class="text-xs font-mono text-cyber-muted mb-4" id="history-table-title">// HASH HISTORY</div>
       <div id="history-loading" class="text-cyber-muted text-sm text-center py-8">Duke ngarkuar...</div>
       <div id="history-table" class="hidden overflow-x-auto"></div>
-      <div id="history-empty" class="hidden text-cyber-muted text-sm text-center py-8">Asnje te dhene akoma.</div>
+      <div id="history-empty" class="hidden text-cyber-muted text-sm text-center py-8">Asnjë të dhënë akoma. Provo Hash Generator-in!</div>
     </div>
   </div>
 </div>
 
 </main>
 
+<!-- FOOTER -->
 <footer class="border-t border-cyber-border mt-16 py-8">
   <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-    <div class="text-cyber-muted text-xs font-mono">CryptLab 2025 — Ermir Haxhia & Eluert Gjoni</div>
-    <div class="text-cyber-muted text-xs">NIST SP 800-63B | ISO 27001:2022 | Supabase TOTP MFA</div>
-    <div class="text-cyber-muted text-xs font-mono">Fakulteti i Shkencave te Natyrës — UT</div>
+    <div class="text-cyber-muted text-xs font-mono">Kriptografi dhe Teori Kodimi 2025-26 © — Ermir Haxhia & Eluert Gjoni</div>
+    <div class="text-cyber-muted text-xs">Bazuar në <span class="text-cyber-accent">NIST SP 800-63B</span> dhe <span class="text-cyber-purple">ISO 27001:2022</span></div>
+    <div class="text-cyber-muted text-xs font-mono">Fakulteti i Shkencave të Natyrës — UT</div>
   </div>
 </footer>
 
 <script>
-// ===== SUPABASE =====
+// ===== SUPABASE INIT =====
 const { createClient } = supabase;
 const sb = createClient(
   'https://gbanppldlstoaigdsksb.supabase.co',
@@ -576,15 +710,14 @@ const sb = createClient(
 
 let currentUser = null;
 let currentSession = null;
-let mfaFactorId = null;
-let mfaChallengeId = null;
+let currentHistoryType = 'hash';
 
-// ===== NAV =====
+// ===== NAVIGATION =====
 function showSection(name) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-  document.getElementById('section-'+name).classList.add('active');
-  document.querySelector('[data-tab="'+name+'"]').classList.add('active');
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelector('[data-tab="' + name + '"]').classList.add('active');
   if (name === 'history') {
     if (currentUser) { showHistoryContent(); loadHistory('hash'); }
     else { document.getElementById('history-auth-prompt').classList.remove('hidden'); document.getElementById('history-content').classList.add('hidden'); }
@@ -592,233 +725,366 @@ function showSection(name) {
 }
 
 // ===== TOAST =====
-function showToast(msg, type='info') {
+function showToast(msg, type = 'info') {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.className = 'toast '+type; t.classList.add('show');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// ===== VISIBILITY =====
+// ===== TOGGLE VISIBILITY =====
 function toggleVisibility(id, btn) {
   const inp = document.getElementById(id);
-  inp.type = inp.type === 'password' ? 'text' : 'password';
-  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁'; }
 }
 
-// ===== MD5 =====
-function md5(s){function n(a,b){return(a&0xffff)+(b&0xffff)+((((a>>16)+(b>>16)+((((a&0xffff)+(b&0xffff))>>16)))|0)<<16)}function r(a,b){return a<<b|a>>>(32-b)}function cmn(q,a,b,x,s,t){return n(r(n(n(a,q),n(x,t)),s),b)}function ff(a,b,c,d,x,s,t){return cmn(b&c|~b&d,a,b,x,s,t)}function gg(a,b,c,d,x,s,t){return cmn(b&d|c&~d,a,b,x,s,t)}function hh(a,b,c,d,x,s,t){return cmn(b^c^d,a,b,x,s,t)}function ii(a,b,c,d,x,s,t){return cmn(c^(b|~d),a,b,x,s,t)}
-var u=unescape(encodeURIComponent(s)),ml=u.length,wa=[];
-for(var i=0;i<ml-3;i+=4)wa.push(u.charCodeAt(i)+(u.charCodeAt(i+1)<<8)+(u.charCodeAt(i+2)<<16)+(u.charCodeAt(i+3)<<24));
-switch(ml%4){case 0:wa.push(0x80);break;case 1:wa.push(u.charCodeAt(ml-1)+0x8000);break;case 2:wa.push(u.charCodeAt(ml-2)+(u.charCodeAt(ml-1)<<8)+0x800000);break;case 3:wa.push(u.charCodeAt(ml-3)+(u.charCodeAt(ml-2)<<8)+(u.charCodeAt(ml-1)<<16)+0x80000000);break}
-while(wa.length%16!==14)wa.push(0);wa.push(ml*8);wa.push(0);
-var a=1732584193,b=-271733879,c=-1732584194,d=271733878;
-for(var i=0;i<wa.length;i+=16){var aa=a,bb=b,cc=c,dd=d;
-a=ff(a,b,c,d,wa[i],7,-680876936);d=ff(d,a,b,c,wa[i+1],12,-389564586);c=ff(c,d,a,b,wa[i+2],17,606105819);b=ff(b,c,d,a,wa[i+3],22,-1044525330);
-a=ff(a,b,c,d,wa[i+4],7,-176418897);d=ff(d,a,b,c,wa[i+5],12,1200080426);c=ff(c,d,a,b,wa[i+6],17,-1473231341);b=ff(b,c,d,a,wa[i+7],22,-45705983);
-a=ff(a,b,c,d,wa[i+8],7,1770035416);d=ff(d,a,b,c,wa[i+9],12,-1958414417);c=ff(c,d,a,b,wa[i+10],17,-42063);b=ff(b,c,d,a,wa[i+11],22,-1990404162);
-a=ff(a,b,c,d,wa[i+12],7,1804603682);d=ff(d,a,b,c,wa[i+13],12,-40341101);c=ff(c,d,a,b,wa[i+14],17,-1502002290);b=ff(b,c,d,a,wa[i+15],22,1236535329);
-a=gg(a,b,c,d,wa[i+1],5,-165796510);d=gg(d,a,b,c,wa[i+6],9,-1069501632);c=gg(c,d,a,b,wa[i+11],14,643717713);b=gg(b,c,d,a,wa[i],20,-373897302);
-a=gg(a,b,c,d,wa[i+5],5,-701558691);d=gg(d,a,b,c,wa[i+10],9,38016083);c=gg(c,d,a,b,wa[i+15],14,-660478335);b=gg(b,c,d,a,wa[i+4],20,-405537848);
-a=gg(a,b,c,d,wa[i+9],5,568446438);d=gg(d,a,b,c,wa[i+14],9,-1019803690);c=gg(c,d,a,b,wa[i+3],14,-187363961);b=gg(b,c,d,a,wa[i+8],20,1163531501);
-a=gg(a,b,c,d,wa[i+13],5,-1444681467);d=gg(d,a,b,c,wa[i+2],9,-51403784);c=gg(c,d,a,b,wa[i+7],14,1735328473);b=gg(b,c,d,a,wa[i+12],20,-1926607734);
-a=hh(a,b,c,d,wa[i+5],4,-378558);d=hh(d,a,b,c,wa[i+8],11,-2022574463);c=hh(c,d,a,b,wa[i+11],16,1839030562);b=hh(b,c,d,a,wa[i+14],23,-35309556);
-a=hh(a,b,c,d,wa[i+1],4,-1530992060);d=hh(d,a,b,c,wa[i+4],11,1272893353);c=hh(c,d,a,b,wa[i+7],16,-155497632);b=hh(b,c,d,a,wa[i+10],23,-1094730640);
-a=hh(a,b,c,d,wa[i+13],4,681279174);d=hh(d,a,b,c,wa[i],11,-358537222);c=hh(c,d,a,b,wa[i+3],16,-722521979);b=hh(b,c,d,a,wa[i+6],23,76029189);
-a=hh(a,b,c,d,wa[i+9],4,-640364487);d=hh(d,a,b,c,wa[i+12],11,-421815835);c=hh(c,d,a,b,wa[i+15],16,530742520);b=hh(b,c,d,a,wa[i+2],23,-995338651);
-a=ii(a,b,c,d,wa[i],6,-198630844);d=ii(d,a,b,c,wa[i+7],10,1126891415);c=ii(c,d,a,b,wa[i+14],15,-1416354905);b=ii(b,c,d,a,wa[i+5],21,-57434055);
-a=ii(a,b,c,d,wa[i+12],6,1700485571);d=ii(d,a,b,c,wa[i+3],10,-1894986606);c=ii(c,d,a,b,wa[i+10],15,-1051523);b=ii(b,c,d,a,wa[i+1],21,-2054922799);
-a=ii(a,b,c,d,wa[i+8],6,1873313359);d=ii(d,a,b,c,wa[i+15],10,-30611744);c=ii(c,d,a,b,wa[i+6],15,-1560198380);b=ii(b,c,d,a,wa[i+13],21,1309151649);
-a=ii(a,b,c,d,wa[i+4],6,-145523070);d=ii(d,a,b,c,wa[i+11],10,-1120210379);c=ii(c,d,a,b,wa[i+2],15,718787259);b=ii(b,c,d,a,wa[i+9],21,-343485551);
-a=n(a,aa);b=n(b,bb);c=n(c,cc);d=n(d,dd)}
-return [a,b,c,d].map(v=>('0'+((v&0xff).toString(16))).slice(-2)+('0'+((v>>8&0xff).toString(16))).slice(-2)+('0'+((v>>16&0xff).toString(16))).slice(-2)+('0'+((v>>24&0xff).toString(16))).slice(-2)).join('')}
-
-async function sha(algo,msg){const buf=await crypto.subtle.digest(algo,new TextEncoder().encode(msg));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}
-function bcryptSim(p,s){return '$2b$10$'+btoa(p+s+'bcrypt').replace(/=/g,'').substring(0,53)}
-function generateSalt(){const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%';let s='';for(let i=0;i<12;i++)s+=c[Math.floor(Math.random()*c.length)];document.getElementById('hash-salt').value=s;computeHashes()}
-
-async function computeHashes(){
-  const p=document.getElementById('hash-password').value;
-  const s=document.getElementById('hash-salt').value;
-  const inp=s?s+p:p;
-  document.getElementById('salt-preview').textContent=s?'"'+s+'" + fjalëkalimi':'';
-  if(!p){['hash-md5','hash-sha1','hash-sha256','hash-sha512','hash-bcrypt'].forEach(id=>{document.getElementById(id).textContent='— shkruaj fjalëkalim —';document.getElementById(id).style.color='#4a4a6a'});return}
-  const m=document.getElementById('hash-md5');m.textContent=md5(inp);m.style.color='#ff3d71';
-  const s1=document.getElementById('hash-sha1');s1.textContent=await sha('SHA-1',inp);s1.style.color='#ffcf40';
-  const s2=document.getElementById('hash-sha256');s2.textContent=await sha('SHA-256',inp);s2.style.color='#00e5ff';
-  const s5=document.getElementById('hash-sha512');s5.textContent=await sha('SHA-512',inp);s5.style.color='#a78bfa';
-  const bc=document.getElementById('hash-bcrypt');bc.textContent=bcryptSim(p,s||'auto');bc.style.color='#00ff9d'
+// ===== MD5 Implementation =====
+function md5(string) {
+  function safeAdd(x,y){var lsw=(x&0xffff)+(y&0xffff);var msw=(x>>16)+(y>>16)+(lsw>>16);return(msw<<16)|(lsw&0xffff)}
+  function bitRotateLeft(num,cnt){return(num<<cnt)|(num>>>(32-cnt))}
+  function md5cmn(q,a,b,x,s,t){return safeAdd(bitRotateLeft(safeAdd(safeAdd(a,q),safeAdd(x,t)),s),b)}
+  function md5ff(a,b,c,d,x,s,t){return md5cmn((b&c)|((~b)&d),a,b,x,s,t)}
+  function md5gg(a,b,c,d,x,s,t){return md5cmn((b&d)|(c&(~d)),a,b,x,s,t)}
+  function md5hh(a,b,c,d,x,s,t){return md5cmn(b^c^d,a,b,x,s,t)}
+  function md5ii(a,b,c,d,x,s,t){return md5cmn(c^(b|(~d)),a,b,x,s,t)}
+  var utf8=unescape(encodeURIComponent(string));
+  var msgLength=utf8.length;var wordArray=[];
+  for(var i=0;i<msgLength-3;i+=4)wordArray.push(utf8.charCodeAt(i)+(utf8.charCodeAt(i+1)<<8)+(utf8.charCodeAt(i+2)<<16)+(utf8.charCodeAt(i+3)<<24));
+  switch(msgLength%4){case 0:wordArray.push(0x00000080);break;case 1:wordArray.push(utf8.charCodeAt(msgLength-1)+0x00008000);break;case 2:wordArray.push(utf8.charCodeAt(msgLength-2)+(utf8.charCodeAt(msgLength-1)<<8)+0x800000);break;case 3:wordArray.push(utf8.charCodeAt(msgLength-3)+(utf8.charCodeAt(msgLength-2)<<8)+(utf8.charCodeAt(msgLength-1)<<16)+0x80000000);break}
+  while(wordArray.length%16!==14)wordArray.push(0);
+  wordArray.push(msgLength*8);wordArray.push(0);
+  var a=1732584193,b=-271733879,c=-1732584194,d=271733878;
+  for(var i=0;i<wordArray.length;i+=16){var aa=a,bb=b,cc=c,dd=d;
+  a=md5ff(a,b,c,d,wordArray[i+0],7,-680876936);d=md5ff(d,a,b,c,wordArray[i+1],12,-389564586);c=md5ff(c,d,a,b,wordArray[i+2],17,606105819);b=md5ff(b,c,d,a,wordArray[i+3],22,-1044525330);
+  a=md5ff(a,b,c,d,wordArray[i+4],7,-176418897);d=md5ff(d,a,b,c,wordArray[i+5],12,1200080426);c=md5ff(c,d,a,b,wordArray[i+6],17,-1473231341);b=md5ff(b,c,d,a,wordArray[i+7],22,-45705983);
+  a=md5ff(a,b,c,d,wordArray[i+8],7,1770035416);d=md5ff(d,a,b,c,wordArray[i+9],12,-1958414417);c=md5ff(c,d,a,b,wordArray[i+10],17,-42063);b=md5ff(b,c,d,a,wordArray[i+11],22,-1990404162);
+  a=md5ff(a,b,c,d,wordArray[i+12],7,1804603682);d=md5ff(d,a,b,c,wordArray[i+13],12,-40341101);c=md5ff(c,d,a,b,wordArray[i+14],17,-1502002290);b=md5ff(b,c,d,a,wordArray[i+15],22,1236535329);
+  a=md5gg(a,b,c,d,wordArray[i+1],5,-165796510);d=md5gg(d,a,b,c,wordArray[i+6],9,-1069501632);c=md5gg(c,d,a,b,wordArray[i+11],14,643717713);b=md5gg(b,c,d,a,wordArray[i+0],20,-373897302);
+  a=md5gg(a,b,c,d,wordArray[i+5],5,-701558691);d=md5gg(d,a,b,c,wordArray[i+10],9,38016083);c=md5gg(c,d,a,b,wordArray[i+15],14,-660478335);b=md5gg(b,c,d,a,wordArray[i+4],20,-405537848);
+  a=md5gg(a,b,c,d,wordArray[i+9],5,568446438);d=md5gg(d,a,b,c,wordArray[i+14],9,-1019803690);c=md5gg(c,d,a,b,wordArray[i+3],14,-187363961);b=md5gg(b,c,d,a,wordArray[i+8],20,1163531501);
+  a=md5gg(a,b,c,d,wordArray[i+13],5,-1444681467);d=md5gg(d,a,b,c,wordArray[i+2],9,-51403784);c=md5gg(c,d,a,b,wordArray[i+7],14,1735328473);b=md5gg(b,c,d,a,wordArray[i+12],20,-1926607734);
+  a=md5hh(a,b,c,d,wordArray[i+5],4,-378558);d=md5hh(d,a,b,c,wordArray[i+8],11,-2022574463);c=md5hh(c,d,a,b,wordArray[i+11],16,1839030562);b=md5hh(b,c,d,a,wordArray[i+14],23,-35309556);
+  a=md5hh(a,b,c,d,wordArray[i+1],4,-1530992060);d=md5hh(d,a,b,c,wordArray[i+4],11,1272893353);c=md5hh(c,d,a,b,wordArray[i+7],16,-155497632);b=md5hh(b,c,d,a,wordArray[i+10],23,-1094730640);
+  a=md5hh(a,b,c,d,wordArray[i+13],4,681279174);d=md5hh(d,a,b,c,wordArray[i+0],11,-358537222);c=md5hh(c,d,a,b,wordArray[i+3],16,-722521979);b=md5hh(b,c,d,a,wordArray[i+6],23,76029189);
+  a=md5hh(a,b,c,d,wordArray[i+9],4,-640364487);d=md5hh(d,a,b,c,wordArray[i+12],11,-421815835);c=md5hh(c,d,a,b,wordArray[i+15],16,530742520);b=md5hh(b,c,d,a,wordArray[i+2],23,-995338651);
+  a=md5ii(a,b,c,d,wordArray[i+0],6,-198630844);d=md5ii(d,a,b,c,wordArray[i+7],10,1126891415);c=md5ii(c,d,a,b,wordArray[i+14],15,-1416354905);b=md5ii(b,c,d,a,wordArray[i+5],21,-57434055);
+  a=md5ii(a,b,c,d,wordArray[i+12],6,1700485571);d=md5ii(d,a,b,c,wordArray[i+3],10,-1894986606);c=md5ii(c,d,a,b,wordArray[i+10],15,-1051523);b=md5ii(b,c,d,a,wordArray[i+1],21,-2054922799);
+  a=md5ii(a,b,c,d,wordArray[i+8],6,1873313359);d=md5ii(d,a,b,c,wordArray[i+15],10,-30611744);c=md5ii(c,d,a,b,wordArray[i+6],15,-1560198380);b=md5ii(b,c,d,a,wordArray[i+13],21,1309151649);
+  a=md5ii(a,b,c,d,wordArray[i+4],6,-145523070);d=md5ii(d,a,b,c,wordArray[i+11],10,-1120210379);c=md5ii(c,d,a,b,wordArray[i+2],15,718787259);b=md5ii(b,c,d,a,wordArray[i+9],21,-343485551);
+  a=safeAdd(a,aa);b=safeAdd(b,bb);c=safeAdd(c,cc);d=safeAdd(d,dd)}
+  var hex=[a,b,c,d].map(n=>('0'+((n&0xff).toString(16))).slice(-2)+('0'+((n>>8&0xff).toString(16))).slice(-2)+('0'+((n>>16&0xff).toString(16))).slice(-2)+('0'+((n>>24&0xff).toString(16))).slice(-2)).join('');
+  return hex;
 }
-function copyHash(id){navigator.clipboard.writeText(document.getElementById(id).textContent);showToast('Hash-i u kopjua!','success')}
 
-const commonPw=['password','123456','12345678','qwerty','abc123','monkey','letmein','dragon','baseball','iloveyou','master','sunshine','ashley','shadow','123123','superman','football','password1','welcome','admin','pass','test','hello','password123'];
-const kbSeq=['qwerty','qwertz','asdf','zxcv','1234','4321','abcd'];
-
-function analyzePassword(){
-  const p=document.getElementById('analyzer-password').value;
-  if(!p){resetAnalyzer();return}
-  const hU=/[A-Z]/.test(p),hL=/[a-z]/.test(p),hN=/[0-9]/.test(p),hS=/[^A-Za-z0-9]/.test(p);
-  const isCom=commonPw.includes(p.toLowerCase()),hasRep=/(.)\1{2,}/.test(p),hasSeq=kbSeq.some(s=>p.toLowerCase().includes(s));
-  document.getElementById('count-upper').textContent=(p.match(/[A-Z]/g)||[]).length;
-  document.getElementById('count-lower').textContent=(p.match(/[a-z]/g)||[]).length;
-  document.getElementById('count-numbers').textContent=(p.match(/[0-9]/g)||[]).length;
-  document.getElementById('count-symbols').textContent=(p.match(/[^A-Za-z0-9]/g)||[]).length;
-  let N=0;if(hL)N+=26;if(hU)N+=26;if(hN)N+=10;if(hS)N+=32;if(!N)N=26;
-  const L=p.length,H=(L*Math.log2(N)).toFixed(1);
-  document.getElementById('entropy-L').textContent=L;
-  document.getElementById('entropy-N').textContent=N;
-  document.getElementById('entropy-H').textContent=H;
-  document.getElementById('entropy-formula-display').textContent='H = '+L+' x log2('+N+') = '+L+' x '+Math.log2(N).toFixed(2)+' = '+H+' bits';
-  let sc=0;if(L>=8)sc++;if(L>=12)sc++;if(L>=16)sc++;if(hU)sc++;if(hL)sc++;if(hN)sc++;if(hS)sc++;if(!isCom)sc++;if(!hasRep)sc++;if(!hasSeq)sc++;if(isCom||L<6)sc=Math.min(sc,1);
-  const labs=['','Shume Dobet','Dobet','Mesatare','Forte','Shume Forte'],cols=['','#ff3d71','#ff3d71','#ffcf40','#00e5ff','#00ff9d'],pcts=['','10%','30%','55%','75%','100%'];
-  const idx=Math.min(5,Math.max(1,Math.round(sc/2)));
-  document.getElementById('strength-label').textContent=labs[idx];document.getElementById('strength-label').style.color=cols[idx];
-  document.getElementById('strength-bar').style.width=pcts[idx];document.getElementById('strength-bar').style.background=cols[idx];
-  setChk('check-length',L>=8,L>=15?'Shkelqeshem ('+L+' kar.)':L>=8?'Mire — NIST rekomandon 15+':'Nevojiten 8+ karaktere');
-  setChk('check-upper',hU);setChk('check-lower',hL);setChk('check-number',hN);setChk('check-symbol',hS);
-  setChk('check-common',!isCom,isCom?'Fjalëkalim i zakonshëm!':'');
-  setChk('check-repeat',!hasRep);setChk('check-sequential',!hasSeq);
-  setIso('iso-length',L>=12);setIso('iso-complexity',[hU,hL,hN,hS].filter(Boolean).length>=3);setIso('iso-entropy',parseFloat(H)>=50);
+// ===== SHA via Web Crypto =====
+async function sha(algo, message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest(algo, msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
-function setChk(id,ok,det=''){document.getElementById(id+'-icon').textContent=ok?'✅':'❌';if(det&&document.getElementById(id+'-detail')){document.getElementById(id+'-detail').textContent=det;document.getElementById(id+'-detail').style.color=ok?'#00ff9d':'#ff3d71'}}
-function setIso(id,ok){document.getElementById(id+'-icon').textContent=ok?'✅':'❌';document.getElementById(id).style.color=ok?'#00ff9d':'#ff3d71'}
-function resetAnalyzer(){document.getElementById('strength-label').textContent='—';document.getElementById('strength-bar').style.width='0';['entropy-L','entropy-N','entropy-H'].forEach(id=>document.getElementById(id).textContent='0');['check-length','check-upper','check-lower','check-number','check-symbol','check-common','check-repeat','check-sequential'].forEach(c=>document.getElementById(c+'-icon').textContent='○');['count-upper','count-lower','count-numbers','count-symbols'].forEach(id=>document.getElementById(id).textContent='0')}
-function generateStrongPassword(){const w=['kalaja','dielli','mali','deti','shqiponja','tirana','besa','liria','nderi','flamuri','drita','ylli'];const p=[];while(p.length<3){const ww=w[Math.floor(Math.random()*w.length)];if(!p.includes(ww))p.push(ww)}const pass=p.join('-')+(Math.floor(Math.random()*9000)+1000)+['!','@','#','$','%'][Math.floor(Math.random()*5)];document.getElementById('analyzer-password').value=pass;document.getElementById('analyzer-password').type='text';analyzePassword();showToast('Passphrase: '+pass,'success')}
 
-function simulateCrack(){
-  const p=document.getElementById('crack-password').value;
-  const gps=parseFloat(document.getElementById('crack-hardware').value);
-  if(!p){resetCrack();return}
-  let N=0;if(/[a-z]/.test(p))N+=26;if(/[A-Z]/.test(p))N+=26;if(/[0-9]/.test(p))N+=10;if(/[^A-Za-z0-9]/.test(p))N+=32;if(!N)N=26;
-  const L=p.length,comb=Math.pow(N,L),bfs=comb/2/gps;
-  document.getElementById('bf-combinations').textContent=comb>1e30?'> 10^30':comb.toExponential(2);
-  document.getElementById('bf-time').textContent=fmtT(bfs);document.getElementById('bf-time').style.color=bfs>3.15e7?'#00ff9d':bfs>3600?'#ffcf40':'#ff3d71';
-  document.getElementById('bf-bar').style.width=Math.min(100,Math.max(5,bfs>1e15?100:Math.log10(bfs+1)/15*100))+'%';
-  document.getElementById('bf-verdict').textContent=bfs<1?'Thyhet menjehere!':bfs<3600?'Thyhet brenda oreve':bfs<3.15e7?'Thyhet brenda vitit':'Praktikisht i sigurt';
-  const isCom=commonPw.includes(p.toLowerCase());
-  document.getElementById('dict-time').textContent=isCom?'< 1 sekonde':L<8?fmtT(1e7/gps*10):'Nuk gjendet';
-  document.getElementById('dict-time').style.color=isCom?'#ff3d71':L<8?'#ffcf40':'#00ff9d';
-  document.getElementById('dict-bar').style.width=(isCom?100:L<8?70:5)+'%';
-  document.getElementById('dict-verdict').textContent=isCom?'Gjendet ne fjalorin e sulmuesit!':L>=12?'Nuk eshte password standard':'Kujdes ndaj variante fjalori';
-  const prob=isCom?'99%':L<8?'~40%':L<12?'~5%':'<1%';
-  document.getElementById('cs-prob').textContent=prob;document.getElementById('cs-prob').style.color=isCom?'#ff3d71':L>=12?'#00ff9d':'#ffcf40';
-  document.getElementById('cs-verdict').textContent=isCom?'Me shume gjasa gjendet ne RockYou/LinkedIn breaches':L>=12?'Probabilitet i ulet':'Kontroll ne haveibeenpwned.com';
-  document.getElementById('crack-recommendation').textContent=isCom?'NIST: Ky password duhet bllokuar (blacklist). Zgjidh tjeter menjehere.':bfs<3600?'NIST: Shume i dobet. Min 8 kar, rekomandon 15+.':bfs<3.15e7?'NIST: Mire por forcohet me. Provo passphrase me 3+ fjale.':'NIST SP 800-63B-4: I forte. Mos e riperdor dhe aktivizo MFA.';
+// ===== BCRYPT SIMULATION =====
+function bcryptSimulate(password, salt) {
+  const fake = btoa(password + salt + 'bcrypt_cost10_' + Date.now()).replace(/=/g, '').substring(0, 60);
+  return '$2b$10$' + fake;
 }
-function fmtT(s){if(s<1)return'< 1 sekonde';if(s<60)return Math.round(s)+' sekonda';if(s<3600)return Math.round(s/60)+' minuta';if(s<86400)return Math.round(s/3600)+' ore';if(s<2592000)return Math.round(s/86400)+' dite';if(s<31536000)return Math.round(s/2592000)+' muaj';if(s<3.15e9)return Math.round(s/31536000)+' vite';return'> 100,000 vite'}
-function resetCrack(){['bf-combinations','bf-time','dict-time'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('cs-prob').textContent='—';['bf-bar','dict-bar'].forEach(id=>document.getElementById(id).style.width='0');document.getElementById('crack-recommendation').textContent='— shkruaj fjalëkalimin —'}
+
+// ===== SALT GENERATOR =====
+function generateSalt() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%';
+  let salt = '';
+  for (let i = 0; i < 12; i++) salt += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('hash-salt').value = salt;
+  computeHashes();
+}
+
+// ===== COMPUTE HASHES =====
+async function computeHashes() {
+  const pass = document.getElementById('hash-password').value;
+  const salt = document.getElementById('hash-salt').value;
+  const input = salt ? salt + pass : pass;
+
+  document.getElementById('salt-preview').textContent = salt ? `"${salt}" + fjalëkalimi` : '';
+
+  if (!pass) {
+    ['md5','sha1','sha256','sha512','bcrypt'].forEach(a => {
+      document.getElementById('hash-'+a).textContent = '— shkruaj fjalëkalim —';
+      document.getElementById('hash-'+a).style.color = '#4a4a6a';
+    });
+    return;
+  }
+
+  document.getElementById('hash-md5').textContent = md5(input);
+  document.getElementById('hash-md5').style.color = '#ff3d71';
+
+  const sha1hash = await sha('SHA-1', input);
+  document.getElementById('hash-sha1').textContent = sha1hash;
+  document.getElementById('hash-sha1').style.color = '#ffcf40';
+
+  const sha256hash = await sha('SHA-256', input);
+  document.getElementById('hash-sha256').textContent = sha256hash;
+  document.getElementById('hash-sha256').style.color = '#00e5ff';
+
+  const sha512hash = await sha('SHA-512', input);
+  document.getElementById('hash-sha512').textContent = sha512hash;
+  document.getElementById('hash-sha512').style.color = '#a78bfa';
+
+  document.getElementById('hash-bcrypt').textContent = bcryptSimulate(pass, salt || 'autosalt');
+  document.getElementById('hash-bcrypt').style.color = '#00ff9d';
+}
+
+function copyHash(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  showToast('Hash-i u kopjua!', 'success');
+}
+
+// ===== COMMON PASSWORDS =====
+const commonPasswords = ['password','123456','12345678','qwerty','abc123','monkey','1234567','letmein','trustno1','dragon','baseball','iloveyou','master','sunshine','ashley','bailey','passw0rd','shadow','123123','654321','superman','qazwsx','michael','football','password1','welcome','admin','login','pass','test','guest','hello','password123','p@ssword','qwerty123','1q2w3e4r','admin123','letmein1','princess','azerty','111111','000000','password1','123456789'];
+
+const keyboardSeq = ['qwerty','qwertz','azerty','asdf','zxcv','1234','4321','abcd','dcba'];
+
+// ===== ANALYZE PASSWORD =====
+function analyzePassword() {
+  const pass = document.getElementById('analyzer-password').value;
+  if (!pass) { resetAnalyzer(); return; }
+
+  const hasUpper = /[A-Z]/.test(pass);
+  const hasLower = /[a-z]/.test(pass);
+  const hasNum = /[0-9]/.test(pass);
+  const hasSymbol = /[^A-Za-z0-9]/.test(pass);
+  const isCommon = commonPasswords.includes(pass.toLowerCase());
+  const hasRepeat = /(.)\1{2,}/.test(pass);
+  const hasSeq = keyboardSeq.some(s => pass.toLowerCase().includes(s));
+
+  // Character counts
+  const upperCount = (pass.match(/[A-Z]/g)||[]).length;
+  const lowerCount = (pass.match(/[a-z]/g)||[]).length;
+  const numCount = (pass.match(/[0-9]/g)||[]).length;
+  const symCount = (pass.match(/[^A-Za-z0-9]/g)||[]).length;
+
+  document.getElementById('count-upper').textContent = upperCount;
+  document.getElementById('count-lower').textContent = lowerCount;
+  document.getElementById('count-numbers').textContent = numCount;
+  document.getElementById('count-symbols').textContent = symCount;
+
+  // Entropy
+  let N = 0;
+  if (hasLower) N += 26;
+  if (hasUpper) N += 26;
+  if (hasNum) N += 10;
+  if (hasSymbol) N += 32;
+  if (N === 0) N = 26;
+  const L = pass.length;
+  const H = (L * Math.log2(N)).toFixed(1);
+
+  document.getElementById('entropy-L').textContent = L;
+  document.getElementById('entropy-N').textContent = N;
+  document.getElementById('entropy-H').textContent = H;
+  document.getElementById('entropy-formula-display').textContent = `H = ${L} × log₂(${N}) = ${L} × ${Math.log2(N).toFixed(2)} = ${H} bits`;
+
+  // Score
+  let score = 0;
+  if (L >= 8) score++;
+  if (L >= 12) score++;
+  if (L >= 16) score++;
+  if (hasUpper) score++;
+  if (hasLower) score++;
+  if (hasNum) score++;
+  if (hasSymbol) score++;
+  if (!isCommon) score++;
+  if (!hasRepeat) score++;
+  if (!hasSeq) score++;
+  if (isCommon || L < 6) score = Math.min(score, 1);
+
+  const labels = ['','Shumë Dobët','Dobët','Mesatare','Fortë','Shumë Fortë'];
+  const colors = ['','#ff3d71','#ff3d71','#ffcf40','#00e5ff','#00ff9d'];
+  const pcts = ['','10%','30%','55%','75%','100%'];
+  const idx = Math.min(5, Math.max(1, Math.round(score/2)));
+
+  document.getElementById('strength-label').textContent = labels[idx];
+  document.getElementById('strength-label').style.color = colors[idx];
+  document.getElementById('strength-bar').style.width = pcts[idx];
+  document.getElementById('strength-bar').style.background = colors[idx];
+
+  // NIST Checks
+  setCheck('check-length', L >= 8, L >= 8 ? (L >= 15 ? '✓ Shkëlqyeshëm ('+L+' kar.)' : 'Mirë — NIST rekomandon 15+') : 'Nevojiten të paktën 8 karaktere');
+  setCheck('check-upper', hasUpper);
+  setCheck('check-lower', hasLower);
+  setCheck('check-number', hasNum);
+  setCheck('check-symbol', hasSymbol);
+  setCheck('check-common', !isCommon, isCommon ? '⚠ Fjalëkalim shumë i zakonshëm!' : '');
+  setCheck('check-repeat', !hasRepeat);
+  setCheck('check-sequential', !hasSeq);
+
+  // ISO checks
+  setIsoCheck('iso-length', L >= 12);
+  const typeCount = [hasUpper, hasLower, hasNum, hasSymbol].filter(Boolean).length;
+  setIsoCheck('iso-complexity', typeCount >= 3);
+  setIsoCheck('iso-entropy', parseFloat(H) >= 50);
+}
+
+function setCheck(id, ok, detail = '') {
+  document.getElementById(id + '-icon').textContent = ok ? '✅' : '❌';
+  if (detail && document.getElementById(id + '-detail')) {
+    document.getElementById(id + '-detail').textContent = detail;
+    document.getElementById(id + '-detail').style.color = ok ? '#00ff9d' : '#ff3d71';
+  }
+}
+
+function setIsoCheck(id, ok) {
+  document.getElementById(id + '-icon').textContent = ok ? '✅' : '❌';
+  document.getElementById(id).style.color = ok ? '#00ff9d' : '#ff3d71';
+}
+
+function resetAnalyzer() {
+  document.getElementById('strength-label').textContent = '—';
+  document.getElementById('strength-bar').style.width = '0';
+  document.getElementById('entropy-L').textContent = '0';
+  document.getElementById('entropy-N').textContent = '0';
+  document.getElementById('entropy-H').textContent = '0';
+  document.getElementById('entropy-formula-display').textContent = 'H = 0 × log₂(0) = 0 bits';
+  ['check-length','check-upper','check-lower','check-number','check-symbol','check-common','check-repeat','check-sequential'].forEach(c => {
+    document.getElementById(c+'-icon').textContent = '○';
+  });
+  ['count-upper','count-lower','count-numbers','count-symbols'].forEach(id => document.getElementById(id).textContent = '0');
+}
+
+// ===== GENERATE STRONG PASSWORD =====
+function generateStrongPassword() {
+  const words = ['kalaja','dielli','mali','deti','shqiponja','tirana','besa','trimeria','liria','nderi','flamuri','bukuria','drita','ylli','hëna','reja','era','uji','zjarri','toka'];
+  const picked = [];
+  while (picked.length < 3) {
+    const w = words[Math.floor(Math.random()*words.length)];
+    if (!picked.includes(w)) picked.push(w);
+  }
+  const nums = Math.floor(Math.random()*9000)+1000;
+  const syms = ['!','@','#','$','%'][Math.floor(Math.random()*5)];
+  const pass = picked.join('-') + nums + syms;
+  document.getElementById('analyzer-password').value = pass;
+  document.getElementById('analyzer-password').type = 'text';
+  analyzePassword();
+  showToast('Passphrase e gjeneruar: ' + pass, 'success');
+}
+
+// ===== CRACK SIMULATOR =====
+function simulateCrack() {
+  const pass = document.getElementById('crack-password').value;
+  const guessPerSec = parseFloat(document.getElementById('crack-hardware').value);
+
+  if (!pass) { resetCrack(); return; }
+
+  // Brute Force
+  let N = 0;
+  if (/[a-z]/.test(pass)) N += 26;
+  if (/[A-Z]/.test(pass)) N += 26;
+  if (/[0-9]/.test(pass)) N += 10;
+  if (/[^A-Za-z0-9]/.test(pass)) N += 32;
+  if (N === 0) N = 26;
+  const L = pass.length;
+  const combinations = Math.pow(N, L);
+  const bfSeconds = (combinations / 2) / guessPerSec;
+
+  document.getElementById('bf-combinations').textContent = combinations > 1e30 ? '> 10³⁰ (praktikisht i pathyeshëm)' : combinations.toExponential(2);
+  document.getElementById('bf-time').textContent = formatTime(bfSeconds);
+  document.getElementById('bf-time').style.color = bfSeconds > 3.15e7 ? '#00ff9d' : (bfSeconds > 3600 ? '#ffcf40' : '#ff3d71');
+
+  const bfPct = Math.min(100, Math.max(5, bfSeconds > 1e15 ? 100 : Math.log10(bfSeconds+1)/15*100));
+  document.getElementById('bf-bar').style.width = bfPct + '%';
+  document.getElementById('bf-verdict').textContent = bfSeconds < 1 ? '⚠ Thyhet menjëherë!' : (bfSeconds < 3600 ? '⚠ Thyhet brenda orëve' : (bfSeconds < 3.15e7 ? '◈ Thyhet brenda vitit' : '✓ Praktikisht i sigurt'));
+
+  // Dictionary
+  const isCommon = commonPasswords.includes(pass.toLowerCase());
+  const dictWords = 10000000;
+  if (isCommon) {
+    document.getElementById('dict-time').textContent = '< 1 sekondë';
+    document.getElementById('dict-time').style.color = '#ff3d71';
+    document.getElementById('dict-bar').style.width = '100%';
+    document.getElementById('dict-verdict').textContent = '⚠ Gjendet në fjalorin e sulmuesit!';
+  } else if (L < 8) {
+    document.getElementById('dict-time').textContent = formatTime(dictWords / guessPerSec * 10);
+    document.getElementById('dict-time').style.color = '#ffcf40';
+    document.getElementById('dict-bar').style.width = '70%';
+    document.getElementById('dict-verdict').textContent = '◈ I rrezikshëm ndaj variante fjalori';
+  } else {
+    document.getElementById('dict-time').textContent = 'Nuk gjendet';
+    document.getElementById('dict-time').style.color = '#00ff9d';
+    document.getElementById('dict-bar').style.width = '5%';
+    document.getElementById('dict-verdict').textContent = '✓ Nuk është fjalëkalim standard';
+  }
+
+  // Credential Stuffing
+  const breachProb = isCommon ? '99%' : (L < 8 ? '~40%' : (L < 12 ? '~5%' : '<1%'));
+  document.getElementById('cs-prob').textContent = breachProb;
+  document.getElementById('cs-prob').style.color = isCommon ? '#ff3d71' : (L < 8 ? '#ffcf40' : '#00ff9d');
+  document.getElementById('cs-verdict').textContent = isCommon ? '⚠ Me shumë gjasë gjendet në RockYou, LinkedIn breaches' : (L >= 12 ? '✓ Probabilitet i ulët i kompromitimit' : '◈ Kontrollo në haveibeenpwned.com');
+
+  // Recommendation
+  let rec = '';
+  if (isCommon) rec = '🔴 NIST: Ky fjalëkalim duhet të ndalohet (blacklist). Zgjidh një tjetër menjëherë.';
+  else if (bfSeconds < 3600) rec = '🔴 NIST SP 800-63B: Fjalëkalimi është shumë i dobët. Minimum 8 karaktere, rekomandohet 15+.';
+  else if (bfSeconds < 3.15e7) rec = '🟡 NIST: Mjaft mirë por mund të forcohet. Shto karaktere ose përdor passphrase me 3+ fjalë.';
+  else rec = '🟢 NIST SP 800-63B-4: Fjalëkalim i fortë. Mos e ripërdor në platforma të tjera dhe aktivizo MFA.';
+  document.getElementById('crack-recommendation').textContent = rec;
+}
+
+function formatTime(seconds) {
+  if (seconds < 1) return '< 1 sekondë';
+  if (seconds < 60) return Math.round(seconds) + ' sekonda';
+  if (seconds < 3600) return Math.round(seconds/60) + ' minuta';
+  if (seconds < 86400) return Math.round(seconds/3600) + ' orë';
+  if (seconds < 2592000) return Math.round(seconds/86400) + ' ditë';
+  if (seconds < 31536000) return Math.round(seconds/2592000) + ' muaj';
+  if (seconds < 3153600000) return Math.round(seconds/31536000) + ' vite';
+  return '> 100,000 vite (praktikisht i pathyeshëm)';
+}
+
+function resetCrack() {
+  ['bf-combinations','bf-time','dict-time'].forEach(id => document.getElementById(id).textContent = '—');
+  document.getElementById('cs-prob').textContent = '—';
+  ['bf-bar','dict-bar'].forEach(id => document.getElementById(id).style.width = '0');
+  document.getElementById('crack-recommendation').textContent = '— shkruaj fjalëkalimin për të parë rekomandimet —';
+}
 
 // ===== AUTH =====
 sb.auth.onAuthStateChange((event, session) => {
-  currentSession = session; currentUser = session?.user || null;
+  currentSession = session;
+  currentUser = session?.user || null;
   updateAuthUI();
 });
 
 async function handleLogin() {
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
-  if (!email || !password) { showToast('Ploteso te gjitha fushat', 'error'); return; }
+  if (!email || !password) { showToast('Plotëso të gjitha fushat', 'error'); return; }
+
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) { showToast('Gabim: ' + error.message, 'error'); return; }
-  // Check MFA requirement
-  if (!data.session && !data.user) {
-    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.nextLevel === 'aal2') {
-      const { data: factors } = await sb.auth.mfa.listFactors();
-      const totp = factors && factors.totp && factors.totp[0];
-      if (totp) {
-        mfaFactorId = totp.id;
-        const { data: ch, error: cErr } = await sb.auth.mfa.challenge({ factorId: totp.id });
-        if (cErr) { showToast('Gabim MFA: ' + cErr.message, 'error'); return; }
-        mfaChallengeId = ch.id;
-        document.getElementById('login-btn').classList.add('hidden');
-        document.getElementById('mfa-step').classList.remove('hidden');
-        document.getElementById('mfa-code').focus();
-        showToast('Fut kodin nga Google Authenticator!', 'info');
-        return;
-      }
-    }
+
+  // Log login attempt
+  if (data.user) {
+    await sb.from('login_attempts').insert({ user_id: data.user.id, success: true, device_info: navigator.userAgent.substring(0, 100) });
   }
-  if (data.user) await sb.from('login_attempts').insert({ user_id: data.user.id, success: true, device_info: navigator.userAgent.substring(0,100) });
-  showToast('Mire se erdhe, ' + email + '!', 'success');
+  showToast('Mirë se erdhe, ' + email + '!', 'success');
 }
 
-async function handleMfaVerify() {
-  const code = document.getElementById('mfa-code').value.trim();
-  if (code.length !== 6) { showToast('Kodi duhet 6 shifra', 'error'); return; }
-  const { data, error } = await sb.auth.mfa.verify({ factorId: mfaFactorId, challengeId: mfaChallengeId, code });
-  if (error) { showToast('Kod i gabuar!', 'error'); return; }
-  cancelMfa();
-  if (data.user) await sb.from('login_attempts').insert({ user_id: data.user.id, success: true, device_info: navigator.userAgent.substring(0,100)+' [MFA-TOTP]' });
-  showToast('MFA i suksesshem! Mire se erdhe!', 'success');
-}
+async function handleRegister() {
+  const email = document.getElementById('register-email').value.trim();
+  const password = document.getElementById('register-password').value;
+  if (!email || !password) { showToast('Plotëso të gjitha fushat', 'error'); return; }
+  if (password.length < 8) { showToast('Fjalëkalimi duhet të jetë minimum 8 karaktere', 'error'); return; }
 
-function cancelMfa() {
-  document.getElementById('mfa-step').classList.add('hidden');
-  document.getElementById('login-btn').classList.remove('hidden');
-  document.getElementById('mfa-code').value = '';
-  mfaFactorId = null; mfaChallengeId = null;
-}
-
-async function startMfaEnroll() {
-  document.getElementById('mfa-action-btns').classList.add('hidden');
-  document.getElementById('mfa-enroll-section').classList.remove('hidden');
-  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'CryptLab' });
-  if (error) { showToast('Gabim: ' + error.message, 'error'); cancelEnroll(); return; }
-  mfaFactorId = data.id;
-  document.getElementById('qr-container').innerHTML = '<img src="' + data.totp.qr_code + '" style="width:180px;height:180px;" />';
-  document.getElementById('totp-secret').textContent = data.totp.secret;
-  showToast('Skano QR me Google Authenticator', 'info');
-}
-
-async function verifyEnrollment() {
-  const code = document.getElementById('enroll-code').value.trim();
-  if (code.length !== 6) { showToast('Kodi duhet 6 shifra', 'error'); return; }
-  const { data: ch, error: chErr } = await sb.auth.mfa.challenge({ factorId: mfaFactorId });
-  if (chErr) { showToast('Gabim: ' + chErr.message, 'error'); return; }
-  const { error } = await sb.auth.mfa.verify({ factorId: mfaFactorId, challengeId: ch.id, code });
-  if (error) { showToast('Kod i gabuar, provo serish', 'error'); return; }
-  showToast('MFA u aktivizua me sukses!', 'success');
-  cancelEnroll(); checkMfaStatus();
-}
-
-function cancelEnroll() {
-  document.getElementById('mfa-enroll-section').classList.add('hidden');
-  document.getElementById('mfa-action-btns').classList.remove('hidden');
-  document.getElementById('enroll-code').value = '';
-  document.getElementById('qr-container').innerHTML = '<div class="text-gray-400 text-xs">Duke gjeneruar QR...</div>';
-}
-
-async function disableMfa() {
-  if (!confirm('A jeni i sigurt? MFA do te çaktivizohet.')) return;
-  if (!mfaFactorId) {
-    const { data: f } = await sb.auth.mfa.listFactors();
-    mfaFactorId = f?.totp?.[0]?.id;
-  }
-  if (!mfaFactorId) return;
-  const { error } = await sb.auth.mfa.unenroll({ factorId: mfaFactorId });
+  const { data, error } = await sb.auth.signUp({ email, password });
   if (error) { showToast('Gabim: ' + error.message, 'error'); return; }
-  showToast('MFA u caktivizua.', 'info'); mfaFactorId = null; checkMfaStatus();
+  showToast('Llogaria u krijua! Tani mund të kyçesh.', 'success');
 }
 
-async function checkMfaStatus() {
-  if (!currentUser) return;
-  const { data: factors } = await sb.auth.mfa.listFactors();
-  const hasMfa = factors?.totp?.length > 0;
-  const el = document.getElementById('mfa-status-display');
-  const enBtn = document.getElementById('btn-enable-mfa');
-  const disBtn = document.getElementById('btn-disable-mfa');
-  if (!el) return;
-  if (hasMfa) {
-    el.innerHTML = '<div class="flex items-center gap-3 p-3 rounded mb-2" style="background:#00ff9d11;border:1px solid #00ff9d44"><span class="text-cyber-green font-mono font-700 text-sm">MFA AKTIVE</span><span class="tag bg-cyber-green/10 text-cyber-green">TOTP</span><span class="tag bg-cyber-green/10 text-cyber-green">Google Authenticator</span></div><div class="text-xs text-cyber-muted">Login kerkon kodin 6-shifror cdo here. NIST SP 800-63B-4: MFA i detyrueshem per sisteme kritike.</div>';
-    enBtn.classList.add('hidden'); disBtn.classList.remove('hidden');
-    mfaFactorId = factors.totp[0].id;
-  } else {
-    el.innerHTML = '<div class="flex items-center gap-3 p-3 rounded mb-2" style="background:#ffcf4011;border:1px solid #ffcf4044"><span class="text-cyber-yellow font-mono font-700 text-sm">MFA CAKTIVE</span></div><div class="text-xs text-cyber-muted">Aktivizo MFA per siguri shtese. Supabase ofron TOTP falas — i njejte me bankat dhe Google.</div>';
-    enBtn.classList.remove('hidden'); disBtn.classList.add('hidden');
-  }
+async function logout() {
+  await sb.auth.signOut();
+  showToast('Dole nga sistemi.', 'info');
 }
-
-async function logout() { await sb.auth.signOut(); showToast('Dole nga sistemi.', 'info'); }
 
 function updateAuthUI() {
   if (currentUser) {
@@ -831,14 +1097,12 @@ function updateAuthUI() {
     document.getElementById('dashboard-email').textContent = currentUser.email;
     document.getElementById('dashboard-uid').textContent = currentUser.id;
     document.getElementById('dashboard-time').textContent = new Date().toLocaleTimeString('sq-AL');
-    checkMfaStatus();
   } else {
     document.getElementById('user-badge').classList.add('hidden');
     document.getElementById('user-badge').classList.remove('flex');
     document.getElementById('auth-prompt').classList.remove('hidden');
     document.getElementById('auth-forms').classList.remove('hidden');
     document.getElementById('auth-dashboard').classList.add('hidden');
-    cancelMfa();
   }
 }
 
@@ -846,30 +1110,56 @@ let jwtVisible = false;
 function toggleJWT() {
   jwtVisible = !jwtVisible;
   const el = document.getElementById('jwt-display');
-  if (jwtVisible && currentSession) { el.textContent = currentSession.access_token; el.classList.remove('hidden'); }
-  else el.classList.add('hidden');
+  if (jwtVisible && currentSession) {
+    el.textContent = currentSession.access_token;
+    el.classList.remove('hidden');
+  } else {
+    el.classList.add('hidden');
+  }
 }
 
-// ===== DB SAVE =====
+function checkRegisterStrength() {
+  const pass = document.getElementById('register-password').value;
+  const bar = document.getElementById('register-strength-bar');
+  const label = document.getElementById('register-strength-label');
+  if (!pass) { bar.style.width='0'; label.textContent=''; return; }
+  let s=0;
+  if(pass.length>=8)s++;if(pass.length>=12)s++;if(/[A-Z]/.test(pass))s++;if(/[0-9]/.test(pass))s++;if(/[^A-Za-z0-9]/.test(pass))s++;
+  const pcts=['0%','20%','40%','60%','80%','100%'];
+  const colors=['#ff3d71','#ff3d71','#ffcf40','#ffcf40','#00e5ff','#00ff9d'];
+  const lbs=['','Shumë Dobët','Dobët','Mesatare','Mirë','Shumë Fortë'];
+  bar.style.width=pcts[s]; bar.style.background=colors[s];
+  label.textContent=lbs[s]; label.style.color=colors[s];
+}
+
+// ===== SAVE TO DB =====
 async function saveHashToDb() {
-  if (!currentUser) { showToast('Kycu per te ruajtur', 'error'); showSection('auth'); return; }
-  const p = document.getElementById('hash-password').value;
-  const s = document.getElementById('hash-salt').value;
-  if (!p) { showToast('Shkruaj fjalekalimin', 'error'); return; }
-  const h = document.getElementById('hash-sha256').textContent;
-  const { error } = await sb.from('hash_history').insert({ user_id: currentUser.id, algorithm: 'SHA-256', salt_used: s||null, hash_result: h.substring(0,100) });
-  if (error) { showToast('Gabim: ' + error.message, 'error'); return; }
-  showToast('Hash-i u ruajt!', 'success');
+  if (!currentUser) { showToast('Kyçu për të ruajtur të dhënat', 'error'); showSection('auth'); return; }
+  const pass = document.getElementById('hash-password').value;
+  const salt = document.getElementById('hash-salt').value;
+  const algo = document.getElementById('hash-algo').value;
+  if (!pass) { showToast('Shkruaj fjalëkalimin së pari', 'error'); return; }
+  const hashEl = document.getElementById('hash-sha256').textContent;
+  const { error } = await sb.from('hash_history').insert({
+    user_id: currentUser.id, algorithm: algo === 'all' ? 'SHA-256/512/MD5/SHA-1' : algo,
+    salt_used: salt || null, hash_result: hashEl.substring(0, 100)
+  });
+  if (error) { showToast('Gabim gjatë ruajtjes: ' + error.message, 'error'); return; }
+  showToast('Hash-i u ruajt në databazë!', 'success');
 }
 
 async function saveAnalysisToDb() {
-  if (!currentUser) { showToast('Kycu per te ruajtur', 'error'); showSection('auth'); return; }
-  const p = document.getElementById('analyzer-password').value;
-  if (!p) { showToast('Shkruaj fjalekalimin', 'error'); return; }
-  const H = parseFloat(document.getElementById('entropy-H').textContent)||0;
-  let s=0;if(p.length>=8)s+=2;if(/[A-Z]/.test(p))s++;if(/[a-z]/.test(p))s++;if(/[0-9]/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
-  const { error } = await sb.from('password_checks').insert({ user_id: currentUser.id, password_length: p.length, entropy_bits: H, strength_score: Math.min(10,s), algorithm_used: 'Shannon Entropy' });
-  if (error) { showToast('Gabim: ' + error.message, 'error'); return; }
+  if (!currentUser) { showToast('Kyçu për të ruajtur të dhënat', 'error'); showSection('auth'); return; }
+  const pass = document.getElementById('analyzer-password').value;
+  if (!pass) { showToast('Shkruaj fjalëkalimin së pari', 'error'); return; }
+  const H = parseFloat(document.getElementById('entropy-H').textContent) || 0;
+  let s=0;
+  if(pass.length>=8)s+=2;if(/[A-Z]/.test(pass))s++;if(/[a-z]/.test(pass))s++;if(/[0-9]/.test(pass))s++;if(/[^A-Za-z0-9]/.test(pass))s++;
+  const { error } = await sb.from('password_checks').insert({
+    user_id: currentUser.id, password_length: pass.length,
+    entropy_bits: H, strength_score: Math.min(10, s), algorithm_used: 'Shannon Entropy'
+  });
+  if (error) { showToast('Gabim gjatë ruajtjes: ' + error.message, 'error'); return; }
   showToast('Analiza u ruajt!', 'success');
 }
 
@@ -880,27 +1170,53 @@ function showHistoryContent() {
 }
 
 async function loadHistory(type) {
+  currentHistoryType = type;
   if (!currentUser) return;
+
+  document.getElementById('hist-btn-hash').classList.toggle('text-cyber-accent', type === 'hash');
+  document.getElementById('hist-btn-analysis').classList.toggle('text-cyber-accent', type === 'analysis');
   document.getElementById('history-loading').classList.remove('hidden');
   document.getElementById('history-table').classList.add('hidden');
   document.getElementById('history-empty').classList.add('hidden');
+
   let data, error;
   if (type === 'hash') {
     document.getElementById('history-table-title').textContent = '// HASH HISTORY';
-    ({data,error} = await sb.from('hash_history').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20));
+    ({ data, error } = await sb.from('hash_history').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20));
   } else {
-    document.getElementById('history-table-title').textContent = '// ANALIZAT';
-    ({data,error} = await sb.from('password_checks').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20));
+    document.getElementById('history-table-title').textContent = '// ANALIZAT E FJALËKALIMEVE';
+    ({ data, error } = await sb.from('password_checks').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20));
   }
+
   document.getElementById('history-loading').classList.add('hidden');
-  if (!data || data.length===0) { document.getElementById('history-empty').classList.remove('hidden'); return; }
+  if (error || !data || data.length === 0) {
+    document.getElementById('history-empty').classList.remove('hidden');
+    return;
+  }
+
   let html = '<table>';
-  if (type==='hash') {
-    html += '<thead><tr><th>Algoritmi</th><th>Salt</th><th>Hash</th><th>Data</th></tr></thead><tbody>';
-    data.forEach(r => html += '<tr><td><span class="tag bg-cyber-accent/10 text-cyber-accent">'+r.algorithm+'</span></td><td class="text-cyber-yellow font-mono">'+(r.salt_used||'—')+'</td><td class="text-cyber-muted font-mono">'+r.hash_result.substring(0,32)+'...</td><td class="text-cyber-muted">'+new Date(r.created_at).toLocaleString('sq-AL')+'</td></tr>');
+  if (type === 'hash') {
+    html += '<thead><tr><th>Algoritmi</th><th>Salt</th><th>Hash (pjesa e parë)</th><th>Data</th></tr></thead><tbody>';
+    data.forEach(r => {
+      html += `<tr>
+        <td><span class="tag bg-cyber-accent/10 text-cyber-accent">${r.algorithm}</span></td>
+        <td class="font-mono text-cyber-yellow">${r.salt_used || '—'}</td>
+        <td class="font-mono text-cyber-muted">${r.hash_result?.substring(0,32)}...</td>
+        <td class="text-cyber-muted">${new Date(r.created_at).toLocaleString('sq-AL')}</td>
+      </tr>`;
+    });
   } else {
-    html += '<thead><tr><th>Gjatësia</th><th>Entropia</th><th>Score</th><th>Data</th></tr></thead><tbody>';
-    data.forEach(r => { const c=r.strength_score>=7?'#00ff9d':r.strength_score>=4?'#ffcf40':'#ff3d71'; html += '<tr><td class="text-cyber-accent font-mono">'+r.password_length+' kar.</td><td class="text-cyber-purple font-mono">'+r.entropy_bits?.toFixed(1)+' bits</td><td><span style="color:'+c+'" class="font-mono font-700">'+r.strength_score+'/10</span></td><td class="text-cyber-muted">'+new Date(r.created_at).toLocaleString('sq-AL')+'</td></tr>'; });
+    html += '<thead><tr><th>Gjatësia</th><th>Entropia (bits)</th><th>Score</th><th>Algoritmi</th><th>Data</th></tr></thead><tbody>';
+    data.forEach(r => {
+      const color = r.strength_score >= 7 ? '#00ff9d' : r.strength_score >= 4 ? '#ffcf40' : '#ff3d71';
+      html += `<tr>
+        <td class="text-cyber-accent font-mono">${r.password_length} kar.</td>
+        <td class="text-cyber-purple font-mono">${r.entropy_bits?.toFixed(1)} bits</td>
+        <td><span style="color:${color}" class="font-mono font-700">${r.strength_score}/10</span></td>
+        <td class="text-cyber-muted">${r.algorithm_used}</td>
+        <td class="text-cyber-muted">${new Date(r.created_at).toLocaleString('sq-AL')}</td>
+      </tr>`;
+    });
   }
   html += '</tbody></table>';
   document.getElementById('history-table').innerHTML = html;
@@ -908,17 +1224,27 @@ async function loadHistory(type) {
 }
 
 async function clearHistory() {
-  if (!currentUser || !confirm('Fshi gjithe historikun?')) return;
-  await sb.from('hash_history').delete().eq('user_id',currentUser.id);
-  await sb.from('password_checks').delete().eq('user_id',currentUser.id);
-  showToast('Historiku u fshi.','info');
-  loadHistory('hash');
+  if (!currentUser) return;
+  if (!confirm('A jeni i sigurt që doni të fshini historikun?')) return;
+  await sb.from('hash_history').delete().eq('user_id', currentUser.id);
+  await sb.from('password_checks').delete().eq('user_id', currentUser.id);
+  showToast('Historiku u fshi.', 'info');
+  loadHistory(currentHistoryType);
 }
 
-// ===== INIT =====
+// ===== THEME TOGGLE =====
+let isLight = false;
+function toggleTheme() {
+  isLight = !isLight;
+  document.body.classList.toggle('light-mode', isLight);
+  const btn = document.getElementById('theme-toggle-btn');
+  btn.textContent = isLight ? '🌙 E Zezë' : '☀ E Bardhë';
+}
+
+// ===== CHECK SESSION ON LOAD =====
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
-  if (session) { currentSession=session; currentUser=session.user; updateAuthUI(); }
+  if (session) { currentSession = session; currentUser = session.user; updateAuthUI(); }
 })();
 </script>
 </body>
